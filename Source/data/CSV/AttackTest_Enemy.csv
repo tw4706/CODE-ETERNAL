@@ -1,0 +1,10 @@
+Id,Type,PatrolState,Facing,X1,Y1,X2,Y2,X3,Y3,X4,Y4
+#攻撃権の検証用の敵の配置。書き方はStage1_Enemy.csvと同じ,,,,,,,,,,,
+#G1～G5:北西の群れ(全体のクールタイムの確認用)。プレイヤーのいる南を向かせ、近づけば(視認距離5マス)気づくようにする。G5だけ突き型,,,,,,,,,,,
+#S1:東に1体だけ(個別のクールタイムの確認用)。プレイヤーのいる西を向かせる,,,,,,,,,,,
+G1,TZombie,Return,South,6,4,,,,,,
+G2,TZombie,Return,South,8,4,,,,,,
+G3,TZombie,Return,South,10,4,,,,,,
+G4,TZombie,Return,South,7,5,,,,,,
+G5,YariZombie,Return,South,9,5,,,,,,
+S1,TZombie,Return,West,16,10,,,,,,

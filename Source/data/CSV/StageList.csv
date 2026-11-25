@@ -1,0 +1,13 @@
+Id,Name,CollisionModel,DrawModel,Param,Enemy,Item,Spawn,Next,Throwable,Select,Desc,Thumb
+#ステージの一覧。上から順にステージ選択に並ぶ。パスは実行ファイルのフォルダから見た場所,,,,,,,,,,,,
+#CollisionModel:当たり判定・ナビメッシュ・目印のモデル(DrawModelがあるときは描画しない) DrawModel:描画だけするモデル(空なら当たり判定用のモデルを描画する),,,,,,,,,,,,
+#Item:アイテムの配置のCSV(置かないステージは空) Spawn:敵の湧き方のCSV(湧かないステージは空),,,,,,,,,,,,
+#Next:ゴールでフェードして切り替えるステージのId(無ければ空。そのままクリア),,,,,,,,,,,,
+#Throwable:投げられる物の配置のCSV(置かないステージは空),,,,,,,,,,,,
+#Select:0ならステージセレクトに出さない(空は出す) Desc:ステージセレクトの説明(\nで改行。カンマは使えない) Thumb:ステージセレクトの写真(空ならNO IMAGE),,,,,,,,,,,,
+Tutorial,地下,Data/MV1/Tutorial_Col.mv1,Data/MV1/Tutorial_Draw.mv1,data/CSV/Tutorial_Param.csv,data/CSV/Tutorial_Enemy.csv,,,Stage1,,1,物資集積所 地下。\n出口に槍持ちが1体。\n変装・戦い方・パリィの確認用。,data/UI/Thumb_Tutorial.png
+Stage1,潜伏,Data/MV1/Stage1_Col.mv1,Data/MV1/Stage1_Draw.mv1,data/CSV/Stage1_Param.csv,data/CSV/Stage1_Enemy.csv,,,BossArena,,1,市街地。巡回多数。\n変装中は走るな。見破られる。,data/UI/Thumb_Stage1.png
+ScoreAttack,スコアアタック,Data/MV1/ScoreAttack_Col.mv1,Data/MV1/ScoreAttack_Draw.mv1,data/CSV/ScoreAttack_Param.csv,data/CSV/ScoreAttack_Enemy.csv,data/CSV/ScoreAttack_Item.csv,data/CSV/ScoreAttack_Spawn.csv,,,1,閉鎖区画。敵が湧き続ける。\n時間延長アイテムあり。,data/UI/Thumb_ScoreAttack.png
+BossArena,制圧,Data/MV1/BossYard_Col.mv1,Data/MV1/BossYard_Draw.mv1,data/CSV/BossArena_Param.csv,data/CSV/BossArena_Enemy.csv,,,,data/CSV/BossArena_Throwable.csv,1,広場。大型個体 Oppressor を確認。\nとどめ3回で停止。,data/UI/Thumb_BossYard.png
+CameraTest,カメラ検証(デバッグ),Data/MV1/BossYard_Col.mv1,Data/MV1/BossYard_Draw.mv1,data/CSV/CameraTest_Param.csv,data/CSV/CameraTest_Enemy.csv,,,,,0,デバッグ用。カメラの演出を確かめるステージ。,
+AttackTest,攻撃権検証(デバッグ),Data/MV1/BossYard_Col.mv1,Data/MV1/BossYard_Draw.mv1,data/CSV/AttackTest_Param.csv,data/CSV/AttackTest_Enemy.csv,,,,,0,デバッグ用。北西の群れで全体のクールタイム、東の1体で個別のクールタイムを確かめるステージ。,

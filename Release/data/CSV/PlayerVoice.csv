@@ -1,0 +1,12 @@
+Type,Read,Style,Path,Volume,IntervalMs,Interrupt
+#プレイヤー(CODE:ETERNAL)の声。1行が1ファイルで、同じTypeの行は言い方違いとして順番に使う(設定はそのTypeの最初の行),,,,,,
+#Read:読み上げたセリフ Style:COEIROINK AI声優-銀芽のスタイル(速さ1.1 抑揚1.5 高さ+0.03) Volume:0から255 IntervalMs:前に鳴らしてから次に鳴らせるまでの時間 Interrupt:1ならほかの声を止めて鳴らす,,,,,,
+Knife,ふっ！,感情的,data/Sound/Voice/Player/Knife_01.wav,230,1500,0
+Knife,はっ！,感情的,data/Sound/Voice/Player/Knife_02.wav,230,1500,0
+Kick,せいっ！,叫びβ,data/Sound/Voice/Player/Kick_01.wav,230,1000,0
+Kick,どけっ！,叫びβ,data/Sound/Voice/Player/Kick_02.wav,230,1000,0
+Parry,そこだ！,感情的,data/Sound/Voice/Player/Parry_01.wav,230,0,1
+Parry,甘い！,感情的,data/Sound/Voice/Player/Parry_02.wav,230,0,1
+Damage,ぐっ！,叫びβ,data/Sound/Voice/Player/Damage_01.wav,230,800,1
+Damage,うあっ！,叫びβ,data/Sound/Voice/Player/Damage_02.wav,230,800,1
+Finish,終わりだ！,叫びβ,data/Sound/Voice/Player/Finish_01.wav,230,0,1

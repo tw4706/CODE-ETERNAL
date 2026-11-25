@@ -1,0 +1,6 @@
+Id,Type,PatrolState,Facing,X1,Y1,X2,Y2,X3,Y3,X4,Y4
+#スコアアタックの開始時にうろついている敵の配置(設計シートの「開始時：通常型3体がプレイヤーの目の前をうろついている」)。あとの敵はScoreAttack_Spawn.csvの設定で門から湧く
+#書き方はStage1_Enemy.csvと同じ
+G1,TZombie,Return,East,10,9,12,9,,,,
+G2,TZombie,Return,West,7,10,3,10,,,,
+G3,TZombie,Return,East,12,10,16,10,,,,

@@ -1,0 +1,577 @@
+#include "SoundManager.h"
+#include "SoundFalloff.h"
+#include "CSV.h"
+#include <DxLib.h>
+#include <algorithm>
+#include <cassert>
+
+namespace
+{
+	/// <summary>
+	/// BGMの読み込み設定
+	/// </summary>
+	struct BgmData
+	{
+		SoundManager::BgmType type;
+		const wchar_t* path;	//空なら読み込まない
+		int volume;				//0から255
+	};
+
+	/// <summary>
+	/// SEの読み込み設定
+	/// </summary>
+	struct SeData
+	{
+		SoundManager::SeType type;
+		const wchar_t* path;	//空なら読み込まない
+		int volume;				//0から255
+		int count;				//同時に鳴らせる数
+		float minDistance;		//3Dで鳴らしたとき、ここまでは最大の音量
+		float maxDistance;		//3Dで鳴らしたとき、ここで聞こえなくなる
+	};
+
+	//種類ごとのパスと音量
+	const BgmData kBgmData[] =
+	{
+		{ SoundManager::BgmType::Title,		L"",	160 },
+		{ SoundManager::BgmType::StageSelect,	L"",	160 },
+		{ SoundManager::BgmType::Game,		L"",	160 },
+		{ SoundManager::BgmType::Boss,		L"",	160 },
+		{ SoundManager::BgmType::Result,		L"",	160 },
+	};
+
+	const SeData kSeData[] =
+	{
+		{ SoundManager::SeType::Decide,			L"data/Sound/SE/decide_title.mp3",	220,	1,	0.0f,	0.0f },
+		{ SoundManager::SeType::Cancel,			L"data/Sound/SE/canncel.mp3",	220,	1,	0.0f,	0.0f },
+		{ SoundManager::SeType::CursorMove,		L"data/Sound/SE/stageSelect_move.mp3",	220,	2,	0.0f,	0.0f },
+		{ SoundManager::SeType::Shot,				L"data/Sound/SE/player_shot.mp3",	220,	4,	0.0f,	0.0f },
+		{ SoundManager::SeType::EmptyShot,		L"data/Sound/SE/none_bullet.mp3",	220,	1,	0.0f,	0.0f },
+		{ SoundManager::SeType::Reload,			L"data/Sound/SE/reload_start.mp3",	220,	1,	0.0f,	0.0f },
+		{ SoundManager::SeType::ReloadEnd,		L"data/Sound/SE/reload_end.mp3",	220,	1,	0.0f,	0.0f },
+		{ SoundManager::SeType::Knife,			L"data/Sound/SE/knife_attack.mp3",	220,	2,	0.0f,	0.0f },
+		{ SoundManager::SeType::Kick,				L"data/Sound/SE/player_kick.mp3",	220,	2,	0.0f,	0.0f },
+		{ SoundManager::SeType::Parry,			L"data/Sound/SE/parry.mp3",			220,	1,	0.0f,	0.0f },
+		{ SoundManager::SeType::Disguise,			L"data/Sound/SE/disguise_player.mp3",	220,	1,	0.0f,	0.0f },
+		{ SoundManager::SeType::DisguiseRelease,	L"",	220,	1,	0.0f,	0.0f },
+		{ SoundManager::SeType::PlayerHit,		L"",	220,	2,	0.0f,	0.0f },
+		{ SoundManager::SeType::EnemyHit,			L"data/Sound/SE/zombie_damage.mp3",	220,	4,	300.0f,	3000.0f },
+		{ SoundManager::SeType::HeadShot,			L"data/Sound/SE/zombie_headShot.mp3",	220,	2,	300.0f,	3000.0f },
+		{ SoundManager::SeType::WallBreak,		L"data/Sound/SE/wall_break.mp3",	220,	1,	500.0f,	5000.0f },
+		{ SoundManager::SeType::BossLand,			L"data/Sound/SE/boss_land.mp3",	220,	1,	500.0f,	5000.0f },
+		{ SoundManager::SeType::ZombieVoice,		L"data/Sound/SE/zombie_voice_1.mp3",	200,	2,	200.0f,	2500.0f },
+		{ SoundManager::SeType::ZombieVoice,		L"data/Sound/SE/zombie_voice_2.mp3",	200,	2,	200.0f,	2500.0f },
+		{ SoundManager::SeType::ZombieVoice,		L"data/Sound/SE/zombie_voice_3.mp3",	200,	2,	200.0f,	2500.0f },
+		{ SoundManager::SeType::ZombieVoice,		L"data/Sound/SE/zombie_voice_4.mp3",	200,	2,	200.0f,	2500.0f },
+		{ SoundManager::SeType::TextType,			L"data/Sound/SE/key_input.mp3",		180,	2,	0.0f,	0.0f },
+		//リザルトの音(専用の音ができるまで今ある音で代用)
+		{ SoundManager::SeType::ResultCount,		L"data/Sound/SE/key_input.mp3",		150,	4,	0.0f,	0.0f },
+		{ SoundManager::SeType::ResultRank,		L"data/Sound/SE/boss_tyakuti.mp3",	230,	1,	0.0f,	0.0f },
+		{ SoundManager::SeType::NewRecord,		L"data/Sound/SE/decide_title.mp3",	220,	1,	0.0f,	0.0f },
+	};
+
+	//声の設定のCSV
+	const wchar_t* const kVoiceCsvPath = L"data/CSV/PlayerVoice.csv";
+
+	/// <summary>
+	/// 声の種類の名前(CSVのType列)を変換する
+	/// </summary>
+	bool ToVoiceType(const std::string& str, SoundManager::VoiceType& type)
+	{
+		if (str == "Knife")			{ type = SoundManager::VoiceType::Knife;		return true; }
+		if (str == "Kick")			{ type = SoundManager::VoiceType::Kick;		return true; }
+		if (str == "Parry")			{ type = SoundManager::VoiceType::Parry;		return true; }
+		if (str == "Damage")		{ type = SoundManager::VoiceType::Damage;		return true; }
+		if (str == "Finish")		{ type = SoundManager::VoiceType::Finish;		return true; }
+
+		assert(false && "声のTypeの書き間違い");
+		return false;
+	}
+
+	//1フレームに進めるフェードの割合
+	constexpr float kFadeSpeed = 0.05f;
+
+	//CheckSoundMemが再生中に返す値
+	constexpr int kPlaying = 1;
+
+	/// <summary>
+	/// 空いている複製からランダムに選ぶ。すべて鳴っていれば先頭を返す
+	/// </summary>
+	int PickHandle(const std::vector<int>& handles)
+	{
+		std::vector<int> freeHandles;
+		for (int handle : handles)
+		{
+			if (CheckSoundMem(handle) != kPlaying) freeHandles.push_back(handle);
+		}
+		if (freeHandles.empty()) return handles.front();
+		return freeHandles[GetRand(static_cast<int>(freeHandles.size()) - 1)];
+	}
+
+	constexpr int kMaxPan = 160;
+}
+
+SoundManager& SoundManager::GetInstance()
+{
+	static SoundManager instance;
+	return instance;
+}
+
+void SoundManager::LoadAll()
+{
+	for (const auto& data : kBgmData)
+	{
+		//パスが空・読み込み済みなら飛ばす
+		if (data.path[0] == L'\0' || bgms_.count(data.type) > 0) continue;
+
+		int handle = LoadSoundMem(data.path);
+		assert(handle != -1 && "BGMの読み込みに失敗しました");
+		if (handle == -1) continue;
+
+		bgms_[data.type] = { handle, data.volume };
+	}
+
+	//SEは読み込み済みなら読み直さない
+	const bool isSeLoaded = !ses_.empty();
+	for (const auto& data : kSeData)
+	{
+		if (isSeLoaded) break;
+
+		//パスが空なら飛ばす
+		if (data.path[0] == L'\0') continue;
+
+		int handle = LoadSoundMem(data.path);
+		assert(handle != -1 && "SEの読み込みに失敗しました");
+		if (handle == -1) continue;
+
+		//同じ種類の2行目からは言い方違いとして足す(設定は1行目を使う)
+		const bool isFirst = ses_.count(data.type) == 0;
+		Se& se = ses_[data.type];
+		if (isFirst)
+		{
+			se.volume = data.volume;
+			se.minDistance = data.minDistance;
+			se.maxDistance = data.maxDistance;
+		}
+		se.handles.push_back(handle);
+
+		//同時に鳴らす分を複製
+		for (int i = 1; i < data.count; i++)
+		{
+			int copy = DuplicateSoundMem(handle);
+			if (copy != -1) se.handles.push_back(copy);
+		}
+	}
+
+	LoadVoices();
+}
+
+void SoundManager::LoadVoices()
+{
+	if (!voices_.empty()) return;
+
+	const CSV::Table csv = CSV::Read(kVoiceCsvPath);
+	const int typeCol = CSV::FindColumn(csv, "Type");
+	const int pathCol = CSV::FindColumn(csv, "Path");
+	const int volumeCol = CSV::FindColumn(csv, "Volume");
+	const int intervalCol = CSV::FindColumn(csv, "IntervalMs");
+	const int interruptCol = CSV::FindColumn(csv, "Interrupt");
+	assert(typeCol != -1 && pathCol != -1 && volumeCol != -1 && intervalCol != -1 && interruptCol != -1 && "声のCSVに列がありません");
+
+	//同じTypeの行は言い方違いとして順番に使う
+	for (size_t i = 1; i < csv.size(); ++i)
+	{
+		const CSV::Row& row = csv[i];
+
+		SoundManager::VoiceType type;
+		if (!ToVoiceType(CSV::GetCell(row, typeCol), type)) continue;
+
+		int handle = LoadSoundMem(CSV::ToWString(CSV::GetCell(row, pathCol)).c_str());
+		assert(handle != -1 && "声の読み込みに失敗しました");
+		if (handle == -1) continue;
+
+		//設定はそのTypeの最初の行を使う
+		Voice& voice = voices_[type];
+		if (voice.handles.empty())
+		{
+			voice.volume = CSV::ToInt(CSV::GetCell(row, volumeCol));
+			voice.intervalMs = CSV::ToInt(CSV::GetCell(row, intervalCol));
+			voice.isInterrupt = CSV::ToInt(CSV::GetCell(row, interruptCol)) != 0;
+		}
+		voice.handles.push_back(handle);
+	}
+}
+
+void SoundManager::Update()
+{
+	if (isPaused_) return;
+
+	//鳴り終わった3Dの音を一覧から外す
+	std::erase_if(playingSe3Ds_, [](const PlayingSe3D& se) { return CheckSoundMem(se.handle) != kPlaying; });
+
+	//3Dの音の音量と左右
+	for (const auto& se : playingSe3Ds_)
+	{
+		//表から基本音量とmin・maxを引く
+		auto it = ses_.find(se.type);
+		if (it == ses_.end()) continue;
+		const Se& data = it->second;
+
+		//聞く位置から音までの距離
+		const Vector3 toSound = se.pos - listenerPos_;
+		const float distance = toSound.Length();
+
+		//音量
+		const float volume = data.volume * SoundFalloff:: Strength(distance,data.minDistance,data.maxDistance)* seVolumeRate_;	// 基本音量 × Strength × seVolumeRate_
+		ChangeVolumeSoundMem(static_cast<int>(volume), se.handle);
+
+		//左右
+		int pan = 0;
+		if (distance > 1.0f)
+		{
+			pan = static_cast<int>(toSound.Normalize().Dot(listenerRight_) * kMaxPan);
+		}
+		ChangePanSoundMem(pan, se.handle);
+	}
+
+	if (fadeState_ == FadeState::None) return;
+
+	if (fadeState_ == FadeState::FadeOut)
+	{
+		fadeRate_ -= kFadeSpeed;
+		if (fadeRate_ <= 0.0f)
+		{
+			fadeRate_ = 0.0f;
+
+			//フェードアウトしきったら次のBGMへ
+			if (hasNextBgm_)
+			{
+				hasNextBgm_ = false;
+				StartBgm(nextBgm_);
+			}
+			else
+			{
+				StopBgm();
+			}
+			return;
+		}
+	}
+	else
+	{
+		fadeRate_ += kFadeSpeed;
+		if (fadeRate_ >= 1.0f)
+		{
+			fadeRate_ = 1.0f;
+			fadeState_ = FadeState::None;
+		}
+	}
+
+	ApplyBgmVolume();
+}
+
+void SoundManager::PlayBgm(SoundManager::BgmType type)
+{
+	if (isBgmPlaying_ && currentBgm_ == type)
+	{
+		//フェードアウト中なら同じBGMのまま戻す
+		if (fadeState_ == FadeState::FadeOut)
+		{
+			fadeState_ = FadeState::FadeIn;
+			hasNextBgm_ = false;
+		}
+		return;
+	}
+
+	//再生中のBGMがなければすぐ始める
+	if (!isBgmPlaying_)
+	{
+		StartBgm(type);
+		return;
+	}
+
+	//今のBGMをフェードアウトしてから切り替える
+	nextBgm_ = type;
+	hasNextBgm_ = true;
+	fadeState_ = FadeState::FadeOut;
+}
+
+void SoundManager::StopBgm()
+{
+	if (isBgmPlaying_)
+	{
+		StopSoundMem(bgms_[currentBgm_].handle);
+	}
+
+	isBgmPlaying_ = false;
+	hasNextBgm_ = false;
+	fadeState_ = FadeState::None;
+	fadeRate_ = 1.0f;
+}
+
+void SoundManager::PlaySe(SoundManager::SeType type)
+{
+	if (isPaused_) return;
+
+	//読み込めていない場合は鳴らさない
+	auto it = ses_.find(type);
+	if (it == ses_.end()) return;
+
+	auto& handles = it->second.handles;
+
+	//空いている複製を使う(同じ種類に複数のファイルがあればランダム)
+	const int handle = PickHandle(handles);
+
+	//3Dで鳴っていた複製なら一覧から外す
+	std::erase_if(playingSe3Ds_, [handle](const PlayingSe3D& se) { return se.handle == handle; });
+
+	ChangePanSoundMem(0, handle);
+	ChangeVolumeSoundMem(static_cast<int>(it->second.volume * seVolumeRate_), handle);
+	PlaySoundMem(handle, DX_PLAYTYPE_BACK, TRUE);
+}
+
+int SoundManager::PlaySe3D(SoundManager::SeType type, const Vector3& pos)
+{
+	if (isPaused_) return -1;
+
+	//読み込めていない場合は鳴らさない
+	auto it = ses_.find(type);
+	if (it == ses_.end()) return -1;
+
+	//聞こえない距離なら鳴らさない(近くの音の複製を取らないように)
+	const float maxDistance = it->second.maxDistance;
+	if (maxDistance > 0.0f && (pos - listenerPos_).Length() >= maxDistance) return -1;
+
+	auto& handles = it->second.handles;
+
+	//空いている複製を使う(同じ種類に複数のファイルがあればランダム)
+	const int handle = PickHandle(handles);
+
+	//鳴らし直す複製の古い分を一覧から外す
+	std::erase_if(playingSe3Ds_, [handle](const PlayingSe3D& se) { return se.handle == handle; });
+
+	//音量と左右は同じフレームのUpdateで付ける
+	ChangePanSoundMem(0, handle);
+	ChangeVolumeSoundMem(0, handle);
+	PlaySoundMem(handle, DX_PLAYTYPE_BACK, TRUE);
+
+	PlayingSe3D se;
+	se.handle = handle;
+	se.pos = pos;
+	se.type = type;
+	playingSe3Ds_.push_back(se);
+
+	return handle;
+}
+
+void SoundManager::SetListener(const Vector3& pos, const Vector3& right)
+{
+	listenerPos_ = pos;
+	listenerRight_ = right;
+}
+
+std::vector<SoundManager::Se3DDebugInfo> SoundManager::GetSe3DDebugInfos() const
+{
+	std::vector<Se3DDebugInfo> infos;
+	for (const auto& se : playingSe3Ds_)
+	{
+		Se3DDebugInfo info;
+		info.type = se.type;
+		info.pos = se.pos;
+		auto it = ses_.find(se.type);
+		if (it != ses_.end())
+		{
+			info.minDistance = it->second.minDistance;
+			info.maxDistance = it->second.maxDistance;
+		}
+		info.volume = GetVolumeSoundMem2(se.handle);
+		info.pan = GetPanSoundMem(se.handle);
+		infos.push_back(info);
+	}
+	return infos;
+}
+
+void SoundManager::PlayVoice(SoundManager::VoiceType type)
+{
+	if (isPaused_) return;
+
+	auto it = voices_.find(type);
+	if (it == voices_.end()) return;
+	Voice& voice = it->second;
+
+	//同じ声を続けて鳴らしすぎない
+	const int now = GetNowCount();
+	if (voice.hasPlayed && now - voice.lastPlayTime < voice.intervalMs) return;
+
+	//鳴っている声があれば、割り込める声だけ止めて鳴らす
+	if (currentVoiceHandle_ != -1 && CheckSoundMem(currentVoiceHandle_) == kPlaying)
+	{
+		if (!voice.isInterrupt) return;
+		StopSoundMem(currentVoiceHandle_);
+	}
+
+	const int handle = voice.handles[voice.nextIndex];
+	voice.nextIndex = (voice.nextIndex + 1) % voice.handles.size();
+	voice.lastPlayTime = now;
+	voice.hasPlayed = true;
+
+	ChangeVolumeSoundMem(static_cast<int>(voice.volume * seVolumeRate_), handle);
+	PlaySoundMem(handle, DX_PLAYTYPE_BACK, TRUE);
+	currentVoiceHandle_ = handle;
+}
+
+void SoundManager::StopSe(SoundManager::SeType type)
+{
+	auto it = ses_.find(type);
+	if (it == ses_.end()) return;
+
+	for (int handle : it->second.handles)
+	{
+		StopSoundMem(handle);
+	}
+}
+
+void SoundManager::StopAllSe()
+{
+	for (auto& se : ses_)
+	{
+		for (int handle : se.second.handles)
+		{
+			StopSoundMem(handle);
+		}
+	}
+	if (currentVoiceHandle_ != -1) StopSoundMem(currentVoiceHandle_);
+	currentVoiceHandle_ = -1;
+	pausedSeHandles_.clear();
+	playingSe3Ds_.clear();
+}
+
+void SoundManager::PauseAll()
+{
+	if (isPaused_) return;
+	isPaused_ = true;
+
+	if (isBgmPlaying_)
+	{
+		StopSoundMem(bgms_[currentBgm_].handle);
+	}
+
+	//鳴っているSEを覚えて止める
+	pausedSeHandles_.clear();
+	for (auto& se : ses_)
+	{
+		for (int handle : se.second.handles)
+		{
+			if (CheckSoundMem(handle) != kPlaying) continue;
+			pausedSeHandles_.push_back(handle);
+			StopSoundMem(handle);
+		}
+	}
+
+	//鳴っている声も止める
+	if (currentVoiceHandle_ != -1 && CheckSoundMem(currentVoiceHandle_) == kPlaying)
+	{
+		pausedSeHandles_.push_back(currentVoiceHandle_);
+		StopSoundMem(currentVoiceHandle_);
+	}
+}
+
+void SoundManager::ResumeAll()
+{
+	if (!isPaused_) return;
+	isPaused_ = false;
+
+	//止めた位置から再生
+	if (isBgmPlaying_)
+	{
+		PlaySoundMem(bgms_[currentBgm_].handle, DX_PLAYTYPE_LOOP, FALSE);
+	}
+
+	for (int handle : pausedSeHandles_)
+	{
+		PlaySoundMem(handle, DX_PLAYTYPE_BACK, FALSE);
+	}
+	pausedSeHandles_.clear();
+}
+
+void SoundManager::SetBgmVolume(float rate)
+{
+	bgmVolumeRate_ = std::clamp(rate, 0.0f, 1.0f);
+	ApplyBgmVolume();
+}
+
+void SoundManager::SetSeVolume(float rate)
+{
+	seVolumeRate_ = std::clamp(rate, 0.0f, 1.0f);
+}
+
+void SoundManager::Release()
+{
+	StopBgm();
+	StopAllSe();
+
+	for (auto& bgm : bgms_)
+	{
+		DeleteSoundMem(bgm.second.handle);
+	}
+	for (auto& se : ses_)
+	{
+		for (int handle : se.second.handles)
+		{
+			DeleteSoundMem(handle);
+		}
+	}
+
+	for (auto& voice : voices_)
+	{
+		for (int handle : voice.second.handles)
+		{
+			DeleteSoundMem(handle);
+		}
+	}
+
+	bgms_.clear();
+	ses_.clear();
+	voices_.clear();
+	currentVoiceHandle_ = -1;
+}
+
+void SoundManager::StartBgm(SoundManager::BgmType type)
+{
+	//前のBGMを止める
+	if (isBgmPlaying_)
+	{
+		StopSoundMem(bgms_[currentBgm_].handle);
+		isBgmPlaying_ = false;
+	}
+
+	//読み込めていない場合は無音のままにする
+	auto it = bgms_.find(type);
+	if (it == bgms_.end())
+	{
+		fadeState_ = FadeState::None;
+		fadeRate_ = 1.0f;
+		return;
+	}
+
+	currentBgm_ = type;
+	isBgmPlaying_ = true;
+
+	//フェードインで始める
+	fadeRate_ = 0.0f;
+	fadeState_ = FadeState::FadeIn;
+	ApplyBgmVolume();
+
+	//一時停止中は再開まで鳴らさない
+	if (!isPaused_)
+	{
+		PlaySoundMem(it->second.handle, DX_PLAYTYPE_LOOP, TRUE);
+	}
+}
+
+void SoundManager::ApplyBgmVolume()
+{
+	if (!isBgmPlaying_) return;
+
+	const Bgm& bgm = bgms_[currentBgm_];
+	ChangeVolumeSoundMem(static_cast<int>(bgm.volume * bgmVolumeRate_ * fadeRate_), bgm.handle);
+}

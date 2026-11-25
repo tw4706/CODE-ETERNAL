@@ -1,0 +1,447 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Debug|Win32">
+      <Configuration>Debug</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|Win32">
+      <Configuration>Release</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Debug|x64">
+      <Configuration>Debug</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+    <ProjectConfiguration Include="Release|x64">
+      <Configuration>Release</Configuration>
+      <Platform>x64</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+  <PropertyGroup Label="Globals">
+    <VCProjectVersion>17.0</VCProjectVersion>
+    <Keyword>Win32Proj</Keyword>
+    <ProjectGuid>{b5c6b1de-77c1-44a7-9702-2125c092cf61}</ProjectGuid>
+    <RootNamespace>My2026Winter</RootNamespace>
+    <WindowsTargetPlatformVersion>10.0</WindowsTargetPlatformVersion>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <UseDebugLibraries>true</UseDebugLibraries>
+    <PlatformToolset>v143</PlatformToolset>
+    <CharacterSet>Unicode</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <UseDebugLibraries>false</UseDebugLibraries>
+    <PlatformToolset>v143</PlatformToolset>
+    <WholeProgramOptimization>true</WholeProgramOptimization>
+    <CharacterSet>Unicode</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <UseDebugLibraries>true</UseDebugLibraries>
+    <PlatformToolset>v143</PlatformToolset>
+    <CharacterSet>Unicode</CharacterSet>
+  </PropertyGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'" Label="Configuration">
+    <ConfigurationType>Application</ConfigurationType>
+    <UseDebugLibraries>false</UseDebugLibraries>
+    <PlatformToolset>v143</PlatformToolset>
+    <WholeProgramOptimization>true</WholeProgramOptimization>
+    <CharacterSet>Unicode</CharacterSet>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <ImportGroup Label="ExtensionSettings">
+  </ImportGroup>
+  <ImportGroup Label="Shared">
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <ImportGroup Label="PropertySheets" Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+  </ImportGroup>
+  <PropertyGroup Label="UserMacros" />
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|Win32'">
+    <ClCompile>
+      <WarningLevel>Level3</WarningLevel>
+      <SDLCheck>true</SDLCheck>
+      <PreprocessorDefinitions>WIN32;_DEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ConformanceMode>true</ConformanceMode>
+    </ClCompile>
+    <Link>
+      <SubSystem>Console</SubSystem>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|Win32'">
+    <ClCompile>
+      <WarningLevel>Level3</WarningLevel>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+      <IntrinsicFunctions>true</IntrinsicFunctions>
+      <SDLCheck>true</SDLCheck>
+      <PreprocessorDefinitions>WIN32;NDEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ConformanceMode>true</ConformanceMode>
+    </ClCompile>
+    <Link>
+      <SubSystem>Console</SubSystem>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">
+    <ClCompile>
+      <WarningLevel>Level3</WarningLevel>
+      <SDLCheck>true</SDLCheck>
+      <PreprocessorDefinitions>_DEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ConformanceMode>true</ConformanceMode>
+      <LanguageStandard>stdcpp20</LanguageStandard>
+      <AdditionalIncludeDirectories>Dxlib_h;$(ProjectDir)Scene;$(ProjectDir)UI;$(ProjectDir)Debug;$(ProjectDir)Common;$(ProjectDir)GameObject;$(ProjectDir)System;$(ProjectDir)MyLib;$(ProjectDir)Math;$(ProjectDir)Main;$(ProjectDir)Utility;$(ProjectDir)External\imgui;$(ProjectDir)External\imgui\backends</AdditionalIncludeDirectories>
+      <RuntimeLibrary>MultiThreadedDebug</RuntimeLibrary>
+      <MultiProcessorCompilation>true</MultiProcessorCompilation>
+    </ClCompile>
+    <Link>
+      <SubSystem>Windows</SubSystem>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <AdditionalLibraryDirectories>Dxlib_h</AdditionalLibraryDirectories>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
+    <ClCompile>
+      <WarningLevel>Level3</WarningLevel>
+      <FunctionLevelLinking>true</FunctionLevelLinking>
+      <IntrinsicFunctions>true</IntrinsicFunctions>
+      <SDLCheck>true</SDLCheck>
+      <PreprocessorDefinitions>NDEBUG;_CONSOLE;%(PreprocessorDefinitions)</PreprocessorDefinitions>
+      <ConformanceMode>true</ConformanceMode>
+      <LanguageStandard>stdcpp20</LanguageStandard>
+      <AdditionalIncludeDirectories>Dxlib_h;$(ProjectDir)Scene;$(ProjectDir)UI;$(ProjectDir)Debug;$(ProjectDir)Common;$(ProjectDir)GameObject;$(ProjectDir)System;$(ProjectDir)MyLib;$(ProjectDir)Math;$(ProjectDir)Main;$(ProjectDir)Utility;$(ProjectDir)External\imgui;$(ProjectDir)External\imgui\backends</AdditionalIncludeDirectories>
+      <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
+      <MultiProcessorCompilation>true</MultiProcessorCompilation>
+    </ClCompile>
+    <Link>
+      <SubSystem>Windows</SubSystem>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <AdditionalLibraryDirectories>Dxlib_h</AdditionalLibraryDirectories>
+    </Link>
+  </ItemDefinitionGroup>
+  <ItemGroup>
+    <ClCompile Include="GameObject\Enemy\EnemyAttackManager.cpp" />
+    <ClCompile Include="GameObject\Enemy\State\EnemyStateHear.cpp" />
+    <ClCompile Include="GameObject\Stage\Rubble.cpp" />
+    <ClCompile Include="GameObject\Stage\NoDisguiseArea.cpp" />
+    <ClCompile Include="GameObject\Stage\EnemyTerritory.cpp" />
+    <ClCompile Include="GameObject\Stage\Goal.cpp" />
+    <ClCompile Include="GameObject\ScoreAttack\ScoreAttack.cpp" />
+    <ClCompile Include="GameObject\Enemy\EnemyFactory.cpp" />
+    <ClCompile Include="System\ShadowMap.cpp" />
+    <ClCompile Include="UI\StageEndMenu.cpp" />
+    <ClCompile Include="Scene\Game\Event\BossIntroTrigger.cpp" />
+    <ClCompile Include="Scene\Game\Event\CollapseEvent.cpp" />
+    <ClCompile Include="Debug\GameSceneDebugDraw.cpp" />
+    <ClCompile Include="Debug\DebugCameraSwitch.cpp" />
+    <ClCompile Include="System\NoiseBoard.cpp" />
+    <ClCompile Include="Scene\Game\Event\BossIntroEvent.cpp" />
+    <ClCompile Include="Scene\Game\Event\BossDeathEvent.cpp" />
+    <ClCompile Include="GameObject\Enemy\State\BossStateClaw.cpp" />
+    <ClCompile Include="GameObject\Enemy\State\BossStateFinish.cpp" />
+    <ClCompile Include="GameObject\Enemy\State\BossStateGetUp.cpp" />
+    <ClCompile Include="GameObject\Player\State\PlayerStateBossGrabbed.cpp" />
+    <ClCompile Include="GameObject\Player\State\PlayerStateThrown.cpp" />
+    <ClCompile Include="GameObject\Enemy\State\BossStateDown.cpp" />
+    <ClCompile Include="MyLib\PathFind\FunnelPathSmoother.cpp" />
+    <ClCompile Include="GameObject\ScoreAttack\Item\BulletItem.cpp" />
+    <ClCompile Include="GameObject\ScoreAttack\Item\DropItem.cpp" />
+    <ClCompile Include="GameObject\Enemy\State\EnemyStateThrust.cpp" />
+    <ClCompile Include="GameObject\Enemy\State\EnemyStateDamage.cpp" />
+    <ClCompile Include="GameObject\ScoreAttack\Item\ItemBase.cpp" />
+    <ClCompile Include="GameObject\ScoreAttack\Item\HealthItem.cpp" />
+    <ClCompile Include="Main\Application.cpp" />
+    <ClCompile Include="GameObject\Player\Disguise.cpp" />
+    <ClCompile Include="UI\PlayerHud.cpp" />
+    <ClCompile Include="GameObject\Enemy\State\EnemyStatePatrol.cpp" />
+    <ClCompile Include="GameObject\Enemy\State\EnemyStateDeath.cpp" />
+    <ClCompile Include="GameObject\Enemy\State\EnemyStateCaution.cpp" />
+    <ClCompile Include="GameObject\Enemy\State\EnemyStateAttack.cpp" />
+    <ClCompile Include="GameObject\Enemy\State\EnemyStateStagger.cpp" />
+    <ClCompile Include="GameObject\Enemy\State\EnemyStateParried.cpp" />
+    <ClCompile Include="GameObject\Enemy\State\EnemyStateBite.cpp" />
+    <ClCompile Include="GameObject\Enemy\State\EnemyStateKnockback.cpp" />
+    <ClCompile Include="GameObject\Player\State\PlayerStateKick.cpp" />
+    <ClCompile Include="GameObject\Player\State\PlayerStateFinish.cpp" />
+    <ClCompile Include="GameObject\Enemy\State\EnemyStateChase.cpp" />
+    <ClCompile Include="GameObject\Enemy\State\EnemyStateIdle.cpp" />
+    <ClCompile Include="GameObject\Enemy\State\EnemyStateWait.cpp" />
+    <ClCompile Include="GameObject\Camera\CameraBase.cpp" />
+    <ClCompile Include="GameObject\Camera\CameraEventParam.cpp" />
+    <ClCompile Include="GameObject\Camera\PlayerCamera.cpp" />
+    <ClCompile Include="GameObject\Camera\DebugCamera.cpp" />
+    <ClCompile Include="GameObject\Character.cpp" />
+    <ClCompile Include="GameObject\StateBase.cpp" />
+    <ClCompile Include="GameObject\Collidable.cpp" />
+    <ClCompile Include="GameObject\Collider\CapsuleCollider.cpp" />
+    <ClCompile Include="GameObject\Weapon\Knife.cpp" />
+    <ClCompile Include="GameObject\ScoreAttack\Result.cpp" />
+    <ClCompile Include="GameObject\ScoreAttack\Score.cpp" />
+    <ClCompile Include="MyLib\Component\Collider.cpp" />
+    <ClCompile Include="GameObject\Collider\PolygonCollider.cpp" />
+    <ClCompile Include="GameObject\Collider\SphereCollider.cpp" />
+    <ClCompile Include="GameObject\Enemy\State\EnemyStateBase.cpp" />
+    <ClCompile Include="GameObject\Enemy\EnemyBase.cpp" />
+    <ClCompile Include="GameObject\Enemy\EnemyHitBoxes.cpp" />
+    <ClCompile Include="GameObject\Player\State\PlayerStateBase.cpp" />
+    <ClCompile Include="MyLib\GameObject.cpp" />
+    <ClCompile Include="GameObject\Player\Player.cpp" />
+    <ClCompile Include="GameObject\Player\PlayerParam.cpp" />
+    <ClCompile Include="GameObject\Enemy\EnemyParam.cpp" />
+    <ClCompile Include="GameObject\ScoreAttack\EnemySpawner.cpp" />
+    <ClCompile Include="GameObject\ScoreAttack\TimeLimit.cpp" />
+    <ClCompile Include="GameObject\Stage\StageData.cpp" />
+    <ClCompile Include="GameObject\Player\State\PlayerStateGrab.cpp" />
+    <ClCompile Include="GameObject\Player\State\PlayerStateDamage.cpp" />
+    <ClCompile Include="GameObject\Player\State\PlayerStateParry.cpp" />
+    <ClCompile Include="GameObject\Enemy\Oppressor.cpp" />
+    <ClCompile Include="System\ScreenNoise.cpp" />
+    <ClCompile Include="System\ScreenEffect.cpp" />
+    <ClCompile Include="System\SaveData.cpp" />
+    <ClCompile Include="System\AimAssist.cpp" />
+    <ClCompile Include="System\Fade.cpp" />
+    <ClCompile Include="System\EffectManager.cpp" />
+    <ClCompile Include="System\SoundManager.cpp" />
+    <ClCompile Include="Debug\DebugGui.cpp" />
+    <ClCompile Include="Debug\DebugRenderer.cpp" />
+    <ClCompile Include="External\imgui\imgui.cpp" />
+    <ClCompile Include="External\imgui\imgui_demo.cpp" />
+    <ClCompile Include="External\imgui\imgui_draw.cpp" />
+    <ClCompile Include="External\imgui\imgui_tables.cpp" />
+    <ClCompile Include="External\imgui\imgui_widgets.cpp" />
+    <ClCompile Include="External\imgui\backends\imgui_impl_dx11.cpp" />
+    <ClCompile Include="External\imgui\backends\imgui_impl_win32.cpp" />
+    <ClCompile Include="GameObject\ScoreAttack\Item\TimeOrb.cpp" />
+    <ClCompile Include="Utility\Csv.cpp" />
+    <ClCompile Include="GameObject\Stage\Stage.cpp" />
+    <ClCompile Include="GameObject\Stage\ThrowObject.cpp" />
+    <ClCompile Include="MyLib\PathFind\AStarPathFinder.cpp" />
+    <ClCompile Include="MyLib\NavMesh.cpp" />
+    <ClCompile Include="MyLib\Component\ComponentBase.cpp" />
+    <ClCompile Include="GameObject\Player\State\PlayerStateIdle.cpp" />
+    <ClCompile Include="GameObject\Player\State\PlayerStateAim.cpp" />
+    <ClCompile Include="GameObject\Player\State\PlayerStateWalk.cpp" />
+    <ClCompile Include="GameObject\Weapon\Pistol.cpp" />
+    <ClCompile Include="GameObject\Player\State\PlayerStateShoot.cpp" />
+    <ClCompile Include="GameObject\Player\State\PlayerStateReload.cpp" />
+    <ClCompile Include="GameObject\Player\State\PlayerStateRun.cpp" />
+    <ClCompile Include="GameObject\Player\State\PlayerStateKnifeAttack.cpp" />
+    <ClCompile Include="GameObject\Player\State\PlayerStateZombieAttack.cpp" />
+    <ClCompile Include="GameObject\Player\State\PlayerStateZombieIdle.cpp" />
+    <ClCompile Include="GameObject\Player\State\PlayerStateZombieRun.cpp" />
+    <ClCompile Include="GameObject\Player\State\PlayerStateZombieWalk.cpp" />
+    <ClCompile Include="Scene\DebugScene.cpp" />
+    <ClCompile Include="Scene\StageSelectScene.cpp" />
+    <ClCompile Include="Scene\TitleScene.cpp" />
+    <ClCompile Include="Scene\PauseScene.cpp" />
+    <ClCompile Include="Scene\Game\GameScene.cpp" />
+    <ClCompile Include="Debug\GameSceneDebugGui.cpp" />
+    <ClCompile Include="UI\Notice.cpp" />
+    <ClCompile Include="UI\StageStartText.cpp" />
+    <ClCompile Include="UI\StageHint.cpp" />
+    <ClCompile Include="UI\CursorBar.cpp" />
+    <ClCompile Include="UI\Navigator.cpp" />
+    <ClCompile Include="UI\ButtonIcon.cpp" />
+    <ClCompile Include="Scene\Game\Event\ParryTutorial.cpp" />
+    <ClCompile Include="Scene\Game\Event\TutorialMovieRecorder.cpp" />
+    <ClCompile Include="Scene\TutorialCardScene.cpp" />
+    <ClCompile Include="Debug\CameraEventEditor.cpp" />
+    <ClCompile Include="GameObject\Stage\BossWall.cpp" />
+    <ClCompile Include="GameObject\Weapon\LaserSight.cpp" />
+    <ClCompile Include="Main\main.cpp" />
+    <ClCompile Include="Math\Matrix4x4.cpp" />
+    <ClCompile Include="Math\Vector3.cpp" />
+    <ClCompile Include="Common\Model.cpp" />
+    <ClCompile Include="MyLib\Component\MoveComponent.cpp" />
+    <ClCompile Include="MyLib\PathFind\PathFollower.cpp" />
+    <ClCompile Include="MyLib\HitCheck.cpp" />
+    <ClCompile Include="MyLib\Physics.cpp" />
+    <ClCompile Include="Scene\Scene.cpp" />
+    <ClCompile Include="Scene\SceneManager.cpp" />
+    <ClCompile Include="System\Animation.cpp" />
+    <ClCompile Include="System\Input.cpp" />
+    <ClCompile Include="System\MovieCapture.cpp" />
+    <ClCompile Include="GameObject\Enemy\TZombie.cpp" />
+    <ClCompile Include="GameObject\Weapon\Weapon.cpp" />
+    <ClCompile Include="GameObject\Enemy\YariZombie.cpp" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="GameObject\Enemy\EnemyAttackManager.h" />
+    <ClInclude Include="GameObject\Enemy\State\EnemyStateHear.h" />
+    <ClInclude Include="GameObject\Stage\Rubble.h" />
+    <ClInclude Include="Math\SoundFalloff.h" />
+    <ClInclude Include="GameObject\Stage\NoDisguiseArea.h" />
+    <ClInclude Include="GameObject\Stage\EnemyTerritory.h" />
+    <ClInclude Include="GameObject\Stage\Goal.h" />
+    <ClInclude Include="GameObject\ScoreAttack\ScoreAttack.h" />
+    <ClInclude Include="GameObject\Enemy\EnemyFactory.h" />
+    <ClInclude Include="System\ShadowMap.h" />
+    <ClInclude Include="UI\StageEndMenu.h" />
+    <ClInclude Include="Scene\Game\Event\BossIntroTrigger.h" />
+    <ClInclude Include="Scene\Game\Event\CollapseEvent.h" />
+    <ClInclude Include="Debug\GameSceneDebugDraw.h" />
+    <ClInclude Include="Debug\DebugCameraSwitch.h" />
+    <ClInclude Include="System\NoiseBoard.h" />
+    <ClInclude Include="Scene\Game\Event\BossIntroEvent.h" />
+    <ClInclude Include="Scene\Game\Event\BossDeathEvent.h" />
+    <ClInclude Include="GameObject\Enemy\State\BossStateClaw.h" />
+    <ClInclude Include="GameObject\Enemy\State\BossStateFinish.h" />
+    <ClInclude Include="GameObject\Enemy\State\BossStateGetUp.h" />
+    <ClInclude Include="GameObject\Player\State\PlayerStateBossGrabbed.h" />
+    <ClInclude Include="GameObject\Player\State\PlayerStateThrown.h" />
+    <ClInclude Include="GameObject\Enemy\State\BossStateDown.h" />
+    <ClInclude Include="Math\Easing.h" />
+    <ClInclude Include="MyLib\PathFind\FunnelPathSmoother.h" />
+    <ClInclude Include="GameObject\ScoreAttack\Item\BulletItem.h" />
+    <ClInclude Include="GameObject\ScoreAttack\Item\DropItem.h" />
+    <ClInclude Include="GameObject\Enemy\State\EnemyStateThrust.h" />
+    <ClInclude Include="GameObject\Enemy\State\EnemyStateDamage.h" />
+    <ClInclude Include="GameObject\ScoreAttack\Item\ItemBase.h" />
+    <ClInclude Include="GameObject\ScoreAttack\Item\HealthItem.h" />
+    <ClInclude Include="Main\Application.h" />
+    <ClInclude Include="GameObject\Player\Disguise.h" />
+    <ClInclude Include="GameObject\Player\MashPrompt.h" />
+    <ClInclude Include="UI\PlayerHud.h" />
+    <ClInclude Include="GameObject\Enemy\State\EnemyStatePatrol.h" />
+    <ClInclude Include="GameObject\Enemy\State\EnemyStateDeath.h" />
+    <ClInclude Include="GameObject\Enemy\State\EnemyStateCaution.h" />
+    <ClInclude Include="GameObject\Enemy\State\EnemyStateAttack.h" />
+    <ClInclude Include="GameObject\Enemy\State\EnemyStateStagger.h" />
+    <ClInclude Include="GameObject\Enemy\State\EnemyStateParried.h" />
+    <ClInclude Include="GameObject\Enemy\State\EnemyStateBite.h" />
+    <ClInclude Include="GameObject\Enemy\State\EnemyStateKnockback.h" />
+    <ClInclude Include="GameObject\Player\State\PlayerStateKick.h" />
+    <ClInclude Include="GameObject\Player\State\PlayerStateFinish.h" />
+    <ClInclude Include="GameObject\Enemy\State\EnemyStateChase.h" />
+    <ClInclude Include="GameObject\Enemy\State\EnemyStateIdle.h" />
+    <ClInclude Include="GameObject\Enemy\State\EnemyStateWait.h" />
+    <ClInclude Include="GameObject\Player\Player.h" />
+    <ClInclude Include="GameObject\Player\PlayerParam.h" />
+    <ClInclude Include="GameObject\Enemy\EnemyParam.h" />
+    <ClInclude Include="GameObject\ScoreAttack\EnemySpawner.h" />
+    <ClInclude Include="GameObject\ScoreAttack\TimeLimit.h" />
+    <ClInclude Include="GameObject\Stage\StageData.h" />
+    <ClInclude Include="GameObject\ScoreAttack\Result.h" />
+    <ClInclude Include="GameObject\ScoreAttack\Score.h" />
+    <ClInclude Include="GameObject\Player\State\PlayerStateGrab.h" />
+    <ClInclude Include="GameObject\Player\State\PlayerStateDamage.h" />
+    <ClInclude Include="GameObject\Player\State\PlayerStateParry.h" />
+    <ClInclude Include="GameObject\Enemy\Oppressor.h" />
+    <ClInclude Include="System\ScreenNoise.h" />
+    <ClInclude Include="System\ScreenEffect.h" />
+    <ClInclude Include="UI\TextUtil.h" />
+    <ClInclude Include="System\SaveData.h" />
+    <ClInclude Include="System\AimAssist.h" />
+    <ClInclude Include="UI\FontHandle.h" />
+    <ClInclude Include="UI\MenuCursor.h" />
+    <ClInclude Include="System\EffectManager.h" />
+    <ClInclude Include="System\SoundManager.h" />
+    <ClInclude Include="UI\HorrorUi.h" />
+    <ClInclude Include="System\Fade.h" />
+    <ClInclude Include="Debug\DebugGui.h" />
+    <ClInclude Include="Debug\DebugRenderer.h" />
+    <ClInclude Include="External\imgui\imconfig.h" />
+    <ClInclude Include="External\imgui\imgui.h" />
+    <ClInclude Include="External\imgui\imgui_internal.h" />
+    <ClInclude Include="External\imgui\imstb_rectpack.h" />
+    <ClInclude Include="External\imgui\imstb_textedit.h" />
+    <ClInclude Include="External\imgui\imstb_truetype.h" />
+    <ClInclude Include="External\imgui\backends\imgui_impl_dx11.h" />
+    <ClInclude Include="External\imgui\backends\imgui_impl_win32.h" />
+    <ClInclude Include="GameObject\ScoreAttack\Item\TimeOrb.h" />
+    <ClInclude Include="Utility\Csv.h" />
+    <ClInclude Include="GameObject\Weapon\Knife.h" />
+    <ClInclude Include="MyLib\BehaviorTree\EnemyAIContext.h" />
+    <ClInclude Include="MyLib\BehaviorTree\BTNode.h" />
+    <ClInclude Include="MyLib\BehaviorTree\BTSelector.h" />
+    <ClInclude Include="MyLib\BehaviorTree\BTSequence.h" />
+    <ClInclude Include="MyLib\BehaviorTree\BTStatus.h" />
+    <ClInclude Include="MyLib\BehaviorTree\BTTask.h" />
+    <ClInclude Include="Common\Game.h" />
+    <ClInclude Include="Common\GameTime.h" />
+    <ClInclude Include="GameObject\Camera\CameraBase.h" />
+    <ClInclude Include="GameObject\Camera\CameraEventParam.h" />
+    <ClInclude Include="GameObject\Camera\PlayerCamera.h" />
+    <ClInclude Include="GameObject\Camera\DebugCamera.h" />
+    <ClInclude Include="GameObject\Character.h" />
+    <ClInclude Include="GameObject\StateBase.h" />
+    <ClInclude Include="GameObject\Collidable.h" />
+    <ClInclude Include="GameObject\Collider\CapsuleCollider.h" />
+    <ClInclude Include="MyLib\Component\Collider.h" />
+    <ClInclude Include="GameObject\Collider\PolygonCollider.h" />
+    <ClInclude Include="GameObject\Collider\SphereCollider.h" />
+    <ClInclude Include="GameObject\Enemy\State\EnemyStateBase.h" />
+    <ClInclude Include="GameObject\Enemy\EnemyBase.h" />
+    <ClInclude Include="GameObject\Enemy\EnemyHitBoxes.h" />
+    <ClInclude Include="GameObject\Player\State\PlayerStateBase.h" />
+    <ClInclude Include="GameObject\Stage\Stage.h" />
+    <ClInclude Include="GameObject\Stage\ThrowObject.h" />
+    <ClInclude Include="MyLib\PathFind\AStarPathFinder.h" />
+    <ClInclude Include="MyLib\Component\ComponentBase.h" />
+    <ClInclude Include="MyLib\GameObject.h" />
+    <ClInclude Include="GameObject\Player\State\PlayerStateIdle.h" />
+    <ClInclude Include="GameObject\Player\State\PlayerStateAim.h" />
+    <ClInclude Include="GameObject\Player\State\PlayerStateWalk.h" />
+    <ClInclude Include="MyLib\NavMeshPolygon.h" />
+    <ClInclude Include="MyLib\NavMesh.h" />
+    <ClInclude Include="GameObject\Weapon\Pistol.h" />
+    <ClInclude Include="GameObject\Player\State\PlayerStateShoot.h" />
+    <ClInclude Include="GameObject\Player\State\PlayerStateReload.h" />
+    <ClInclude Include="GameObject\Player\State\PlayerStateRun.h" />
+    <ClInclude Include="GameObject\Player\State\PlayerStateKnifeAttack.h" />
+    <ClInclude Include="GameObject\Player\State\PlayerStateZombieAttack.h" />
+    <ClInclude Include="GameObject\Player\State\PlayerStateZombieIdle.h" />
+    <ClInclude Include="GameObject\Player\State\PlayerStateZombieRun.h" />
+    <ClInclude Include="GameObject\Player\State\PlayerStateZombieWalk.h" />
+    <ClInclude Include="Scene\DebugScene.h" />
+    <ClInclude Include="Scene\StageSelectScene.h" />
+    <ClInclude Include="Scene\TitleScene.h" />
+    <ClInclude Include="Scene\PauseScene.h" />
+    <ClInclude Include="Scene\Game\GameScene.h" />
+    <ClInclude Include="Debug\GameSceneDebugGui.h" />
+    <ClInclude Include="UI\Notice.h" />
+    <ClInclude Include="UI\StageStartText.h" />
+    <ClInclude Include="UI\StageHint.h" />
+    <ClInclude Include="UI\CursorBar.h" />
+    <ClInclude Include="UI\Navigator.h" />
+    <ClInclude Include="UI\ButtonIcon.h" />
+    <ClInclude Include="Scene\Game\Event\ParryTutorial.h" />
+    <ClInclude Include="Scene\Game\Event\TutorialMovieRecorder.h" />
+    <ClInclude Include="Scene\TutorialCardScene.h" />
+    <ClInclude Include="Debug\CameraEventEditor.h" />
+    <ClInclude Include="GameObject\Stage\BossWall.h" />
+    <ClInclude Include="GameObject\Weapon\LaserSight.h" />
+    <ClInclude Include="Math\Matrix4x4.h" />
+    <ClInclude Include="Math\Vector3.h" />
+    <ClInclude Include="Math\Angle.h" />
+    <ClInclude Include="Common\Model.h" />
+    <ClInclude Include="MyLib\Component\MoveComponent.h" />
+    <ClInclude Include="MyLib\PathFind\PathFollower.h" />
+    <ClInclude Include="MyLib\HitCheck.h" />
+    <ClInclude Include="MyLib\Physics.h" />
+    <ClInclude Include="Scene\Scene.h" />
+    <ClInclude Include="Scene\SceneManager.h" />
+    <ClInclude Include="System\Animation.h" />
+    <ClInclude Include="System\Input.h" />
+    <ClInclude Include="System\MovieCapture.h" />
+    <ClInclude Include="GameObject\Enemy\TZombie.h" />
+    <ClInclude Include="GameObject\Weapon\Weapon.h" />
+    <ClInclude Include="GameObject\Enemy\YariZombie.h" />
+  </ItemGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+  <ImportGroup Label="ExtensionTargets">
+  </ImportGroup>
+</Project>

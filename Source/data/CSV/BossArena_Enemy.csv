@@ -1,0 +1,4 @@
+Id,Type,PatrolState,Facing,X1,Y1,X2,Y2,X3,Y3,X4,Y4
+#ボス戦の敵の配置。書き方はStage1_Enemy.csvと同じ,,,,,,,,,,,
+#B1はOppressor。北のゲートの前からプレイヤーのほうを向いて始める,,,,,,,,,,,
+B1,Oppressor,Return,South,9,3,,,,,,

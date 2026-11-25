@@ -1,0 +1,19 @@
+Key,Value,Comment
+#チュートリアル(1面:物資集積所の地下)の設定。座標はステージ設計シートのマス座標(Tutorial_Build.pyの部屋と同じ),,
+PlayerStartX,2,プレイヤーの初期位置x(R1 スタートの部屋)
+PlayerStartY,12,プレイヤーの初期位置y
+PlayerFacing,East,プレイヤーの最初の向き(East/West/South/North。R1の出口の方)
+HideMaterial,M_PaintRed/M_PaintYellow,描画しないマテリアル(/区切り。モデルに残った床の線を消す。Tutorial_Build.pyで作り直したら消してよい)
+GoalX,17,ゴールの位置x(R4 出口の部屋の北の扉)
+GoalY,1,ゴールの位置y
+GoalRadius,0.5,ゴールに着いたことにする距離(マス数)
+FogStart,5,霞み始める距離(マス数)
+FogEnd,16,完全に霞んで暗くなる距離(マス数)
+FogColorR,8,フォグと背景の色R(地下なので2面より暗い)
+FogColorG,8,フォグと背景の色G
+FogColorB,10,フォグと背景の色B
+HintFile,data/CSV/Tutorial_Hint.csv,範囲に入ったら出すヒントのCSV
+NaviFile,data/CSV/Tutorial_Navi.csv,ナビゲーターのセリフのCSV
+CardFile,data/CSV/Tutorial_Card.csv,ゲームを止めて出す説明カードのCSV
+ParryTutorial,1,1なら初めての突きで時間をほぼ止めてパリィを押させる
+TitleCameraFile,data/CSV/Tutorial_TitleCam.csv,タイトルの監視カメラのCSV(無ければステージの四隅の上から映す)

@@ -1,0 +1,5 @@
+Id,Type,PatrolState,Facing,X1,Y1,X2,Y2,X3,Y3,X4,Y4
+#カメラ検証用の敵の配置。書き方はStage1_Enemy.csvと同じ,,,,,,,,,,,
+#B1はOppressor(掴み・フィニッシュ・連続斬りの確認用)。Z1はゾンビ(噛みつきの確認用)。離して置く,,,,,,,,,,,
+B1,Oppressor,Return,South,10,5,,,,,,
+Z1,TZombie,Return,East,3,13,,,,,,

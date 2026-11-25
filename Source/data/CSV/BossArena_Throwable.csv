@@ -1,0 +1,11 @@
+Id,Type,Dir,X,Y
+#ボス戦でOppressorの攻撃で飛ぶ物の配置。座標はマス座標(.5で2マスの間に置ける)
+#Type:物はすべてThrow_Forklift=フォークリフト(3.3×1.45×2.4m、2マス使う。NSのときフォークは北を向く)。Throw_Car=壊れた車(4.3×1.9×1.6m)も使える。モデルは data/FBX/Type.fbx、原点は底面の中心
+#Dir:物の長い向き。NS=北と南(回転なし)、EW=東と西(90度回す)
+#置いたマスはナビメッシュ上では歩けるままにしてある。プレイヤーとの当たり判定は物ごとに持たせる
+C1,Throw_Forklift,NS,5,4.5
+C2,Throw_Forklift,EW,14.5,11
+C3,Throw_Forklift,EW,11.5,2
+C4,Throw_Forklift,NS,2,7.5
+C5,Throw_Forklift,NS,17,8.5
+C6,Throw_Forklift,EW,7.5,10

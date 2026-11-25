@@ -1,0 +1,15 @@
+Id,Type,PatrolState,Facing,X1,Y1,X2,Y2,X3,Y3,X4,Y4,GoalGuard
+#ステルス本編ステージ1(物資集積所)の敵の配置。座標はステージ設計シートのマス座標(xは東、yは南に増える),,,,,,,,,,,
+#PatrolState:Orbit=周回、Return=往復。Facing:最初に向く方向(East/West/South/North)。巡回ポイントは使う数だけ左から埋め、使わない列は空にする,,,,,,,,,,,
+#1つ目の巡回ポイントを初期位置にする,,,,,,,,,,,
+#GoalGuard:1ならゴールを守る敵。全員倒すまでゴールできない(空なら守らない),,,,,,,,,,,
+G1,TZombie,Orbit,East,7,6,14,6,14,10,7,10
+G2,TZombie,Return,South,11,5,11,11,,,,
+G3,TZombie,Return,East,4,13,14,13,,,,
+G4,TZombie,Return,North,17,11,17,4,,,,
+G5,TZombie,Return,East,12,2,15,2,,,,
+L1,YariZombie,Return,South,12,4,,,,,,
+L2,YariZombie,Return,South,15,4,,,,,,
+L3,YariZombie,Return,South,4,1,4,6,,,,
+L4,YariZombie,Return,West,16,2,,,,,,,1
+L5,YariZombie,Return,South,18,2,,,,,,,1
