@@ -8,14 +8,19 @@
 
 namespace
 {
-	//終わったあとの表示のフォントの大きさと太さ
-	constexpr int kEndTitleFontSize = 72;
+	//終わったあとの見出しの画像
+	const wchar_t* const kClearImagePath = L"data/UI/EndClear.png";
+	const wchar_t* const kGameOverImagePath = L"data/UI/EndGameOver.png";
+
+	//見出しの画像の拡大率(画像は表示する大きさで作ってあるので等倍。拡大するとガビガビになる)
+	constexpr double kEndTitleScale = 1.0;
+
+	//終わったあとの項目のフォントの大きさと太さ
 	constexpr int kEndTextFontSize = 32;
 	constexpr int kEndFontThick = 3;
 
-	//終わったあとの見出しと項目の位置
-	constexpr int kEndTitleY = 200;
-	constexpr int kEndMenuX = 560;
+	//終わったあとの見出しの画像の中心の高さと、項目の位置
+	constexpr int kEndTitleCenterY = 236;
 	constexpr int kEndMenuY = 400;
 	constexpr int kEndMenuInterval = 50;
 
@@ -36,11 +41,20 @@ namespace
 	constexpr int kEndMenuNum = static_cast<int>(std::size(kEndMenuNames));
 }
 
+StageEndMenu::~StageEndMenu()
+{
+	if (clearHandle_ != -1) DeleteGraph(clearHandle_);
+	if (gameOverHandle_ != -1) DeleteGraph(gameOverHandle_);
+}
+
 void StageEndMenu::Init()
 {
-	//終わったあとの表示のフォント
-	titleFont_.Create(kEndTitleFontSize, kEndFontThick, GameFont::kLatin);
+	//終わったあとの項目のフォント
 	textFont_.Create(kEndTextFontSize, kEndFontThick);
+
+	//見出しの画像は最初の1回だけ読み込む
+	if (clearHandle_ == -1) clearHandle_ = LoadGraph(kClearImagePath);
+	if (gameOverHandle_ == -1) gameOverHandle_ = LoadGraph(kGameOverImagePath);
 	cursorBar_.Init();
 }
 
@@ -72,14 +86,9 @@ StageEndMenu::Choice StageEndMenu::Update(float deltaTime)
 
 	cursor_ = MoveMenuCursor(cursor_, kEndMenuNum);
 
-	//いちばん長い項目の中央に合わせる
-	int maxWidth = 0;
-	for (const wchar_t* name : kEndMenuNames)
-	{
-		maxWidth = (std::max)(maxWidth, GetDrawStringWidthToHandle(name, static_cast<int>(wcslen(name)), textFont_.Get()));
-	}
+	//項目は画面の真ん中にそろえているので、カーソルも画面の真ん中に合わせる
 	const float centerY = static_cast<float>(kEndMenuY + kEndMenuInterval * cursor_ + kEndTextFontSize / 2);
-	cursorBar_.SetTarget(kEndMenuX + maxWidth * 0.5f, centerY);
+	cursorBar_.SetTarget(Game::kScreenWidth * 0.5f, centerY);
 	cursorBar_.Update();
 
 	const Input& input = Input::GetInstance();
@@ -110,13 +119,10 @@ void StageEndMenu::Draw() const
 	SetDrawBlendMode(DX_BLENDMODE_ALPHA, static_cast<int>(kEndBackAlpha * rate));
 	DrawBox(0, 0, Game::kScreenWidth, Game::kScreenHeight, Game::BlackColor(), true);
 
-	//見出し
-	const bool isClear = type_ == Type::Clear;
-	const wchar_t* title = isClear ? L"STAGE CLEAR" : L"GAME OVER";
-	const unsigned int titleColor = isClear ? Game::YellowColor() : Game::RedColor();
-	const int titleWidth = GetDrawStringWidthToHandle(title, static_cast<int>(wcslen(title)), titleFont_.Get());
+	//見出し(ステージクリアかゲームオーバーの画像を、画面の真ん中に出す)
+	const int titleHandle = (type_ == Type::Clear) ? clearHandle_ : gameOverHandle_;
 	SetDrawBlendMode(DX_BLENDMODE_ALPHA, static_cast<int>(255 * rate));
-	DrawStringToHandle((Game::kScreenWidth - titleWidth) / 2, kEndTitleY, title, titleColor, titleFont_.Get());
+	DrawRotaGraph(Game::kScreenWidth / 2, kEndTitleCenterY, kEndTitleScale, 0.0, titleHandle, true);
 	SetDrawBlendMode(DX_BLENDMODE_NOBLEND, 0);
 
 	//項目の表示
@@ -128,6 +134,8 @@ void StageEndMenu::Draw() const
 	{
 		const int y = kEndMenuY + kEndMenuInterval * i;
 		const unsigned int color = (i == cursor_) ? Game::WhiteColor() : kUnselectedColor;
-		DrawStringToHandle(kEndMenuX, y, kEndMenuNames[i], color, textFont_.Get());
+		//項目ごとに幅を測って、画面の真ん中にそろえる
+		const int width = GetDrawStringWidthToHandle(kEndMenuNames[i], static_cast<int>(wcslen(kEndMenuNames[i])), textFont_.Get());
+		DrawStringToHandle((Game::kScreenWidth - width) / 2, y, kEndMenuNames[i], color, textFont_.Get());
 	}
 }

@@ -81,9 +81,10 @@ namespace
 	constexpr int kBackGuideMarginY = 40;
 }
 
-PauseScene::PauseScene(SceneManager& sceneManager, const StageInfo& stage) :
+PauseScene::PauseScene(SceneManager& sceneManager, const StageInfo& stage, int carryAmmo) :
 	Scene(sceneManager),
-	stage_(stage)
+	stage_(stage),
+	carryAmmo_(carryAmmo)
 {
 }
 
@@ -189,7 +190,7 @@ void PauseScene::UpdateMain()
 		return;
 
 	case Menu::Retry:
-		nextScene_ = std::make_shared<GameScene>(sceneManager_, stage_, true);
+		nextScene_ = std::make_shared<GameScene>(sceneManager_, stage_, true, carryAmmo_);
 		break;
 
 	case Menu::StageSelect:

@@ -1,6 +1,7 @@
 #include "StageStartText.h"
 #include "HorrorUi.h"
 #include "Game.h"
+#include "SoundManager.h"
 #include <DxLib.h>
 #include <algorithm>
 #include <cmath>
@@ -62,6 +63,9 @@ void StageStartText::Start()
 void StageStartText::Update()
 {
 	if (frame_ < 0) return;
+
+	//oŽn‚ß‚É–Â‚ç‚·
+	if (frame_ == 0) SoundManager::GetInstance().PlaySe(SoundManager::SeType::GameStart);
 
 	frame_++;
 	if (frame_ >= kEndFrame) frame_ = -1;

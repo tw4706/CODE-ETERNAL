@@ -66,5 +66,9 @@ private:
 
 	//コンボゲージの中身の画像
 	int comboFillHandle_ = -1;
+
+	//KILLとCOMBOの文字の画像
+	int killHandle_ = -1;
+	int comboHandle_ = -1;
 };
 

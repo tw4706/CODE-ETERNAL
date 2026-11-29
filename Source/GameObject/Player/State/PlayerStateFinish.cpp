@@ -170,6 +170,7 @@ void PlayerStateFinish::UpdateCombo()
 
 		pTarget->OnFinishComboHit();
 		pPlayer->PlayKnifeBlood(pTarget->GetNeckPos(), pTarget->GetPos() - pPlayer->GetPos(), pTarget->GetPos());
+		SoundManager::GetInstance().PlaySe(SoundManager::SeType::FinishStrike);
 
 		GameTime::StartHitStop(kStrikeHitStopTime);
 		if (auto pCamera = pPlayer->GetCamera())
@@ -218,6 +219,7 @@ void PlayerStateFinish::UpdateFinishAttack()
 			pPlayer->PlayBloodFloor(pTarget->GetPos(), dir);
 		}
 		isHitNotified_ = true;
+		SoundManager::GetInstance().PlaySe(SoundManager::SeType::FinishAttack);
 
 		GameTime::StartHitStop(kFinishHitStopTime);
 

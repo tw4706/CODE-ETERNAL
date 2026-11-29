@@ -1,10 +1,6 @@
 #pragma once
 #include "EnemyStateBase.h"
 
-/// <summary>
-/// ノックバック状態(掴みをナイフで振りほどかれたとき)
-/// 振り払われのアニメーション中に後ろへ滑る
-/// </summary>
 class EnemyStateKnockback :public EnemyStateBase
 {
 public:

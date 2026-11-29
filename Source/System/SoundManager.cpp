@@ -33,11 +33,15 @@ namespace
 	//種類ごとのパスと音量
 	const BgmData kBgmData[] =
 	{
-		{ SoundManager::BgmType::Title,		L"",	160 },
-		{ SoundManager::BgmType::StageSelect,	L"",	160 },
-		{ SoundManager::BgmType::Game,		L"",	160 },
-		{ SoundManager::BgmType::Boss,		L"",	160 },
-		{ SoundManager::BgmType::Result,		L"",	160 },
+		{ SoundManager::BgmType::Title,		L"data/Sound/BGM/titleBGM.mp3",	160 },
+		{ SoundManager::BgmType::StageSelect,	L"data/Sound/BGM/stageSelectBGM.mp3",	160 },
+		{ SoundManager::BgmType::Game,		L"data/Sound/BGM/gameBGM.mp3",	160 },
+		{ SoundManager::BgmType::GameAlert,	L"data/Sound/BGM/game_zombieBGM.mp3",	160 },
+		{ SoundManager::BgmType::ScoreAttack,	L"data/Sound/BGM/scoreAttackBGM.mp3",	160 },
+		{ SoundManager::BgmType::Boss,		L"data/Sound/BGM/bossBattleBGM.mp3",	160 },
+		{ SoundManager::BgmType::Result,		L"data/Sound/BGM/resultBGM.mp3",	160 },
+		{ SoundManager::BgmType::GameOver,		L"data/Sound/BGM/gameOverBGM.mp3",	180 },
+		{ SoundManager::BgmType::GameClear,	L"data/Sound/BGM/gameClearBGM.mp3",	180 },
 	};
 
 	const SeData kSeData[] =
@@ -53,8 +57,8 @@ namespace
 		{ SoundManager::SeType::Kick,				L"data/Sound/SE/player_kick.mp3",	220,	2,	0.0f,	0.0f },
 		{ SoundManager::SeType::Parry,			L"data/Sound/SE/parry.mp3",			220,	1,	0.0f,	0.0f },
 		{ SoundManager::SeType::Disguise,			L"data/Sound/SE/disguise_player.mp3",	220,	1,	0.0f,	0.0f },
-		{ SoundManager::SeType::DisguiseRelease,	L"",	220,	1,	0.0f,	0.0f },
-		{ SoundManager::SeType::PlayerHit,		L"",	220,	2,	0.0f,	0.0f },
+		{ SoundManager::SeType::DisguiseRelease,	L"data/Sound/SE/disguise_cancel.mp3",	220,	1,	0.0f,	0.0f },
+		{ SoundManager::SeType::PlayerHit,		L"data/Sound/SE/player_damage.mp3",	220,	2,	0.0f,	0.0f },
 		{ SoundManager::SeType::EnemyHit,			L"data/Sound/SE/zombie_damage.mp3",	220,	4,	300.0f,	3000.0f },
 		{ SoundManager::SeType::HeadShot,			L"data/Sound/SE/zombie_headShot.mp3",	220,	2,	300.0f,	3000.0f },
 		{ SoundManager::SeType::WallBreak,		L"data/Sound/SE/wall_break.mp3",	220,	1,	500.0f,	5000.0f },
@@ -68,6 +72,25 @@ namespace
 		{ SoundManager::SeType::ResultCount,		L"data/Sound/SE/key_input.mp3",		150,	4,	0.0f,	0.0f },
 		{ SoundManager::SeType::ResultRank,		L"data/Sound/SE/boss_tyakuti.mp3",	230,	1,	0.0f,	0.0f },
 		{ SoundManager::SeType::NewRecord,		L"data/Sound/SE/decide_title.mp3",	220,	1,	0.0f,	0.0f },
+		{ SoundManager::SeType::TitleDecide,		L"data/Sound/SE/title_decide.mp3",	220,	1,	0.0f,	0.0f },
+		{ SoundManager::SeType::YariCharge,		L"data/Sound/SE/yariZombie_chage.mp3",	220,	2,	300.0f,	3000.0f },
+		{ SoundManager::SeType::ZombieBite,		L"data/Sound/SE/zombie_biteAttack.mp3",	220,	1,	300.0f,	3000.0f },
+		{ SoundManager::SeType::EnemyDeath,		L"data/Sound/SE/enemy_death.mp3",	220,	4,	300.0f,	3000.0f },
+		{ SoundManager::SeType::BossDeathVoice,	L"data/Sound/SE/boss_death_voice.mp3",	230,	1,	500.0f,	5000.0f },
+		{ SoundManager::SeType::BossDeathDown,	L"data/Sound/SE/boss_death_down.mp3",	230,	1,	500.0f,	5000.0f },
+		{ SoundManager::SeType::ZombieScream,		L"data/Sound/SE/zombieBoice.mp3",	220,	2,	300.0f,	3000.0f },
+		{ SoundManager::SeType::YariThrust,		L"data/Sound/SE/yariZombie_attack.mp3",	220,	2,	300.0f,	3000.0f },
+		{ SoundManager::SeType::BossScream,		L"data/Sound/SE/boss_scream.mp3",	230,	1,	500.0f,	5000.0f },
+		{ SoundManager::SeType::ItemGet,			L"data/Sound/SE/item_get.mp3",		220,	2,	0.0f,	0.0f },
+		{ SoundManager::SeType::GameStart,		L"data/Sound/SE/game_start.mp3",	220,	1,	0.0f,	0.0f },
+		{ SoundManager::SeType::PlayerWalk,		L"data/Sound/SE/player_walk.mp3",	160,	1,	0.0f,	0.0f },
+		{ SoundManager::SeType::PlayerRun,		L"data/Sound/SE/player_run.mp3",	180,	1,	0.0f,	0.0f },
+		{ SoundManager::SeType::EnemyPrevAttack,	L"data/Sound/SE/enemy_prevattack.mp3",	220,	3,	300.0f,	3000.0f },
+		{ SoundManager::SeType::BossDown,			L"data/Sound/SE/boss_down.mp3",	230,	1,	500.0f,	5000.0f },
+		{ SoundManager::SeType::PlayerFallGround,	L"data/Sound/SE/player_fall_ground.mp3",	220,	1,	0.0f,	0.0f },
+		{ SoundManager::SeType::FinishStrike,		L"data/Sound/SE/player_finishAttack_renda.mp3",	220,	3,	0.0f,	0.0f },
+		{ SoundManager::SeType::FinishAttack,		L"data/Sound/SE/player_finishAttack.mp3",	230,	1,	0.0f,	0.0f },
+		{ SoundManager::SeType::TimeAlert,		L"data/Sound/SE/scoreAttack_alert.mp3",	200,	1,	0.0f,	0.0f },
 	};
 
 	//声の設定のCSV
@@ -90,6 +113,9 @@ namespace
 
 	//1フレームに進めるフェードの割合
 	constexpr float kFadeSpeed = 0.05f;
+
+	//2曲の音量を入れ替えるときに1フレームに進める割合
+	constexpr float kSubBgmFadeSpeed = 0.02f;
 
 	//CheckSoundMemが再生中に返す値
 	constexpr int kPlaying = 1;
@@ -119,6 +145,10 @@ SoundManager& SoundManager::GetInstance()
 
 void SoundManager::LoadAll()
 {
+	//BGMはファイルから少しずつ読みながら鳴らす
+	const int prevDataType = GetCreateSoundDataType();
+	SetCreateSoundDataType(DX_SOUNDDATATYPE_FILE);
+
 	for (const auto& data : kBgmData)
 	{
 		//パスが空・読み込み済みなら飛ばす
@@ -130,6 +160,8 @@ void SoundManager::LoadAll()
 
 		bgms_[data.type] = { handle, data.volume };
 	}
+
+	SetCreateSoundDataType(prevDataType);
 
 	//SEは読み込み済みなら読み直さない
 	const bool isSeLoaded = !ses_.empty();
@@ -234,6 +266,16 @@ void SoundManager::Update()
 		ChangePanSoundMem(pan, se.handle);
 	}
 
+	//2曲の音量を少しずつ入れ替える
+	const float subTarget = isSubBgmActive_ ? 1.0f : 0.0f;
+	if (subBgmRate_ != subTarget)
+	{
+		subBgmRate_ = (subBgmRate_ < subTarget)
+			? (std::min)(subBgmRate_ + kSubBgmFadeSpeed, subTarget)
+			: (std::max)(subBgmRate_ - kSubBgmFadeSpeed, subTarget);
+		ApplyBgmVolume();
+	}
+
 	if (fadeState_ == FadeState::None) return;
 
 	if (fadeState_ == FadeState::FadeOut)
@@ -247,7 +289,7 @@ void SoundManager::Update()
 			if (hasNextBgm_)
 			{
 				hasNextBgm_ = false;
-				StartBgm(nextBgm_);
+				StartBgm(nextBgm_, nextHasSubBgm_, nextSubBgm_);
 			}
 			else
 			{
@@ -271,7 +313,19 @@ void SoundManager::Update()
 
 void SoundManager::PlayBgm(SoundManager::BgmType type)
 {
-	if (isBgmPlaying_ && currentBgm_ == type)
+	isSubBgmActive_ = false;
+	RequestBgm(type, false, type);
+}
+
+void SoundManager::PlayBgm(SoundManager::BgmType type, SoundManager::BgmType subType)
+{
+	RequestBgm(type, true, subType);
+}
+
+void SoundManager::RequestBgm(SoundManager::BgmType type, bool hasSub, SoundManager::BgmType subType)
+{
+	const bool isSameSub = hasSubBgm_ == hasSub && (!hasSub || subBgm_ == subType);
+	if (isBgmPlaying_ && currentBgm_ == type && isSameSub)
 	{
 		//フェードアウト中なら同じBGMのまま戻す
 		if (fadeState_ == FadeState::FadeOut)
@@ -285,24 +339,51 @@ void SoundManager::PlayBgm(SoundManager::BgmType type)
 	//再生中のBGMがなければすぐ始める
 	if (!isBgmPlaying_)
 	{
-		StartBgm(type);
+		StartBgm(type, hasSub, subType);
 		return;
 	}
 
 	//今のBGMをフェードアウトしてから切り替える
 	nextBgm_ = type;
+	nextHasSubBgm_ = hasSub;
+	nextSubBgm_ = subType;
 	hasNextBgm_ = true;
 	fadeState_ = FadeState::FadeOut;
 }
 
-void SoundManager::StopBgm()
+void SoundManager::PlayJingle(SoundManager::BgmType type)
 {
-	if (isBgmPlaying_)
+	StopBgm();
+
+	auto it = bgms_.find(type);
+	if (it == bgms_.end()) return;
+
+	jingleHandle_ = it->second.handle;
+	ChangeVolumeSoundMem(static_cast<int>(it->second.volume * bgmVolumeRate_), jingleHandle_);
+	if (!isPaused_) PlaySoundMem(jingleHandle_, DX_PLAYTYPE_BACK, TRUE);
+}
+
+void SoundManager::StopBgmSound()
+{
+	//次の曲が始まったらジングルは切る
+	if (jingleHandle_ != -1)
 	{
-		StopSoundMem(bgms_[currentBgm_].handle);
+		StopSoundMem(jingleHandle_);
+		jingleHandle_ = -1;
 	}
 
+	if (!isBgmPlaying_) return;
+
+	StopSoundMem(bgms_[currentBgm_].handle);
+	if (hasSubBgm_) StopSoundMem(bgms_[subBgm_].handle);
+}
+
+void SoundManager::StopBgm()
+{
+	StopBgmSound();
+
 	isBgmPlaying_ = false;
+	hasSubBgm_ = false;
 	hasNextBgm_ = false;
 	fadeState_ = FadeState::None;
 	fadeRate_ = 1.0f;
@@ -327,6 +408,22 @@ void SoundManager::PlaySe(SoundManager::SeType type)
 	ChangePanSoundMem(0, handle);
 	ChangeVolumeSoundMem(static_cast<int>(it->second.volume * seVolumeRate_), handle);
 	PlaySoundMem(handle, DX_PLAYTYPE_BACK, TRUE);
+}
+
+int SoundManager::PlaySeLoop(SoundManager::SeType type)
+{
+	if (isPaused_) return -1;
+
+	auto it = ses_.find(type);
+	if (it == ses_.end()) return -1;
+
+	const int handle = PickHandle(it->second.handles);
+	std::erase_if(playingSe3Ds_, [handle](const PlayingSe3D& se) { return se.handle == handle; });
+
+	ChangePanSoundMem(0, handle);
+	ChangeVolumeSoundMem(static_cast<int>(it->second.volume * seVolumeRate_), handle);
+	PlaySoundMem(handle, DX_PLAYTYPE_LOOP, TRUE);
+	return handle;
 }
 
 int SoundManager::PlaySe3D(SoundManager::SeType type, const Vector3& pos)
@@ -430,6 +527,14 @@ void SoundManager::StopSe(SoundManager::SeType type)
 	}
 }
 
+void SoundManager::StopSeHandle(int handle)
+{
+	if (handle == -1) return;
+
+	StopSoundMem(handle);
+	std::erase_if(playingSe3Ds_, [handle](const PlayingSe3D& se) { return se.handle == handle; });
+}
+
 void SoundManager::StopAllSe()
 {
 	for (auto& se : ses_)
@@ -450,10 +555,7 @@ void SoundManager::PauseAll()
 	if (isPaused_) return;
 	isPaused_ = true;
 
-	if (isBgmPlaying_)
-	{
-		StopSoundMem(bgms_[currentBgm_].handle);
-	}
+	StopBgmSound();
 
 	//鳴っているSEを覚えて止める
 	pausedSeHandles_.clear();
@@ -484,6 +586,7 @@ void SoundManager::ResumeAll()
 	if (isBgmPlaying_)
 	{
 		PlaySoundMem(bgms_[currentBgm_].handle, DX_PLAYTYPE_LOOP, FALSE);
+		if (hasSubBgm_) PlaySoundMem(bgms_[subBgm_].handle, DX_PLAYTYPE_LOOP, FALSE);
 	}
 
 	for (int handle : pausedSeHandles_)
@@ -535,14 +638,12 @@ void SoundManager::Release()
 	currentVoiceHandle_ = -1;
 }
 
-void SoundManager::StartBgm(SoundManager::BgmType type)
+void SoundManager::StartBgm(SoundManager::BgmType type, bool hasSub, SoundManager::BgmType subType)
 {
 	//前のBGMを止める
-	if (isBgmPlaying_)
-	{
-		StopSoundMem(bgms_[currentBgm_].handle);
-		isBgmPlaying_ = false;
-	}
+	StopBgmSound();
+	isBgmPlaying_ = false;
+	hasSubBgm_ = false;
 
 	//読み込めていない場合は無音のままにする
 	auto it = bgms_.find(type);
@@ -555,6 +656,9 @@ void SoundManager::StartBgm(SoundManager::BgmType type)
 
 	currentBgm_ = type;
 	isBgmPlaying_ = true;
+	hasSubBgm_ = hasSub && bgms_.count(subType) > 0;
+	subBgm_ = subType;
+	subBgmRate_ = isSubBgmActive_ ? 1.0f : 0.0f;
 
 	//フェードインで始める
 	fadeRate_ = 0.0f;
@@ -565,6 +669,7 @@ void SoundManager::StartBgm(SoundManager::BgmType type)
 	if (!isPaused_)
 	{
 		PlaySoundMem(it->second.handle, DX_PLAYTYPE_LOOP, TRUE);
+		if (hasSubBgm_) PlaySoundMem(bgms_[subBgm_].handle, DX_PLAYTYPE_LOOP, TRUE);
 	}
 }
 
@@ -572,6 +677,16 @@ void SoundManager::ApplyBgmVolume()
 {
 	if (!isBgmPlaying_) return;
 
+	//2曲のときは割合で分け合う
+	const float baseRate = bgmVolumeRate_ * fadeRate_;
+	const float mainRate = hasSubBgm_ ? 1.0f - subBgmRate_ : 1.0f;
+
 	const Bgm& bgm = bgms_[currentBgm_];
-	ChangeVolumeSoundMem(static_cast<int>(bgm.volume * bgmVolumeRate_ * fadeRate_), bgm.handle);
+	ChangeVolumeSoundMem(static_cast<int>(bgm.volume * baseRate * mainRate), bgm.handle);
+
+	if (hasSubBgm_)
+	{
+		const Bgm& sub = bgms_[subBgm_];
+		ChangeVolumeSoundMem(static_cast<int>(sub.volume * baseRate * subBgmRate_), sub.handle);
+	}
 }

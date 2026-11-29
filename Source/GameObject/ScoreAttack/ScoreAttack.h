@@ -35,6 +35,11 @@ public:
 	bool IsEnabled() const { return isEnabled_; }
 
 	/// <summary>
+	/// リザルトを開いているかどうか
+	/// </summary>
+	bool IsResultOpen() const { return result_.IsOpen(); }
+
+	/// <summary>
 	/// 敵が湧くステージかどうか
 	/// </summary>
 	bool HasSpawner() const { return hasSpawner_; }
@@ -80,7 +85,7 @@ public:
 	/// <summary>
 	/// 残り時間・スコア・リザルトを描く
 	/// </summary>
-	void Draw() const;
+	void Draw();
 
 	//アイテムやデバッグ用のGUIに渡す
 	TimeLimit& GetTimeLimit() { return timeLimit_; }

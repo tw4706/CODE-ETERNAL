@@ -1,10 +1,10 @@
 #pragma once
 #include "FontHandle.h"
+#include"Animation.h"
+#include"Model.h"
 #include <string>
 
-/// <summary>
-/// スコアアタックのリザルト(ぼかした背景・中央の結果の表・右のランク)
-/// </summary>
+
 class Result
 {
 public:
@@ -54,7 +54,7 @@ public:
 	/// <returns>決定した項目。決定していなければNone</returns>
 	Choice Update(float deltaTime);
 
-	void Draw() const;
+	void Draw();
 
 	/// <summary>
 	/// 開いているかどうか
@@ -67,21 +67,20 @@ public:
 	bool IsRankS() const { return score_ >= rankBorder_.s; }
 
 private:
-	//ランクの種類(画像の並びと同じ順)
+	//ランクの種類
 	enum class Rank
 	{
 		S,
 		A,
 		B,
 		C,
-		Num,
+		None,
 	};
 
 	/// <summary>
-	/// スコアからランクを求める
+	/// ランクの取得
 	/// </summary>
 	Rank GetRank() const;
-
 
 	/// <summary>
 	/// カウントアップ中の値
@@ -100,13 +99,13 @@ private:
 	/// 前のフレームから今までの間に来たタイミングの音を鳴らす
 	/// </summary>
 	/// <param name="prevTime">前のフレームの経過時間</param>
-	/// <param name="isSkipped">決定ボタンで飛ばしたフレームならtrue(カウントの音は鳴らさない)</param>
+	/// <param name="isSkipped">決定ボタンで飛ばしたフレームならtrue</param>
 	void PlayTimelineSe(float prevTime, bool isSkipped);
 
 	/// <summary>
 	/// 開いた最初の描画で今の画面を写し取り、ぼかしておく
 	/// </summary>
-	void CaptureBackground() const;
+	void CaptureBackground();
 
 	/// <summary>
 	/// 結果の表を描く
@@ -118,16 +117,16 @@ private:
 	/// </summary>
 	void DrawRank() const;
 
-	/// <summary>
-	/// Sランクの後ろで回る光の筋を描く
-	/// </summary>
-	/// <param name="impactTime">ランクを叩きつけてからの時間</param>
-	void DrawRankRays(float impactTime) const;
 
 	/// <summary>
 	/// 下の操作説明を描く
 	/// </summary>
 	void DrawGuide() const;
+
+	/// <summary>
+	/// プレイヤーのモデルを専用の画面に描き、左に貼る
+	/// </summary>
+	void DrawPlayerModel() const;
 
 private:
 	//ランクの境目
@@ -148,20 +147,33 @@ private:
 	//開いてからの時間
 	float elapsedTime_ = 0.0f;
 
-	//ぼかした背景(描画の中で写し取るのでmutable)
-	mutable int backHandle_ = -1;
-	mutable bool isCaptured_ = false;
-
-	//左に出すキャラクターの画像(data/UI/ResultCharacter.pngがあるときだけ)
-	int characterHandle_ = -1;
+	//ぼかした背景
+	int backHandle_ = -1;
+	bool isCaptured_ = false;
 
 	//ランクの画像
-	int rankHandles_[static_cast<int>(Rank::Num)] = { -1, -1, -1, -1 };
+	int rankHandles_[static_cast<int>(Rank::None)] = { -1, -1, -1, -1 };
+
+	//見出し(RESULT)の画像
+	int titleHandle_ = -1;
+
+	//表のラベルの画像
+	int labelHandles_[4] = { -1, -1, -1, -1 };
+
+	//NEW RECORDの札の画像と、ランクの上のRANKの画像
+	int newRecordHandle_ = -1;
+	int rankLabelHandle_ = -1;
 
 	//フォント
-	FontHandle titleFontHandle_;
 	FontHandle labelFontHandle_;
 	FontHandle valueFontHandle_;
 	FontHandle bigValueFontHandle_;
 	FontHandle guideFontHandle_;
+
+	//リザルト用プレイヤーのモデルとアニメーション
+	Model resultPlayerModel_;
+	Animation resultPlayerAnimation_;
+
+	//プレイヤーのモデルを描く画面
+	int modelScreen_ = -1;
 };

@@ -41,6 +41,11 @@ namespace
 		{ EffectManager::EffectType::EnemySpawn,		L"data/Effect/EnemySpawn.efk",		100.0f },
 		{ EffectManager::EffectType::EnemyMelt,		L"data/Effect/EnemyMelt.efk",		100.0f },
 		{ EffectManager::EffectType::BloodFloor,		L"data/Effect/BloodFloor.efk",		100.0f },
+		{ EffectManager::EffectType::GoalReach,		L"data/Effect/GoalReach.efk",		250.0f },
+		//同じ血のエフェクトを、大きさを変えて別の種類として読み込む
+		{ EffectManager::EffectType::DeathBloodPool,	L"data/Effect/BloodFloor.efk",		220.0f },
+		{ EffectManager::EffectType::BossDeathBlood,	L"data/Effect/FinishBlood.efk",		250.0f },
+		{ EffectManager::EffectType::BossDownBlood,		L"data/Effect/BloodHit.efk",		180.0f },
 	};
 
 	//IsEffekseer3DEffectPlayingが再生中に返す値

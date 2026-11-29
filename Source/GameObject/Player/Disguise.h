@@ -26,8 +26,8 @@ public:
 	/// <summary>
 	/// 変装を使用できるかどうか
 	/// </summary>
-	/// <returns>使用回数が1回以上残っているかつタイマーが0.0f以下ならtrue,そうでなければfalseを返す</returns>
-	bool CanUseDisguise()const { return disguiseCount_ >= 1 && !IsDisguising(); }
+	/// <returns>変装中でなく、クールタイムが明けていればtrue</returns>
+	bool CanUseDisguise()const { return !IsDisguising() && !IsCoolingDown(); }
 
 	/// <summary>
 	/// 変装を使用する
@@ -43,8 +43,8 @@ public:
 	/// パラメータの設定
 	/// </summary>
 	/// <param name="disguiseTime">変装の効果時間</param>
-	/// <param name="disguiseCount">変装できる回数</param>
-	void SetParam(float disguiseTime, int disguiseCount);
+	/// <param name="cooldownTime">変装が解けてから、また使えるようになるまでの時間</param>
+	void SetParam(float disguiseTime, float cooldownTime);
 
 	/// <summary>
 	/// 変装中かどうか
@@ -53,10 +53,19 @@ public:
 	bool IsDisguising()const { return disguiseTimer_ > 0.0f; }
 
 	/// <summary>
-	/// 変装回数の取得
+	/// クールタイム中(変装が解けてから、まだ使えない間)かどうか
 	/// </summary>
-	/// <returns></returns>
-	int GetDisguiseCount()const { return disguiseCount_; }
+	bool IsCoolingDown()const { return cooldownTimer_ > 0.0f; }
+
+	/// <summary>
+	/// クールタイムの残り時間の取得
+	/// </summary>
+	float GetCooldownTimer()const { return cooldownTimer_; }
+
+	/// <summary>
+	/// クールタイムの長さの取得
+	/// </summary>
+	float GetCooldownTime()const { return cooldownTime_; }
 
 	/// <summary>
 	/// 変装時間の取得
@@ -97,8 +106,11 @@ private:
 	//現在のエフェクトハンドル
 	int currentEffectHandle_ = -1;
 
-	//変装の使用回数
-	int disguiseCount_ = 5;
+	//変装が解けてから、また使えるようになるまでの時間
+	float cooldownTime_ = 30.0f;
+
+	//クールタイムの残り時間
+	float cooldownTimer_ = 0.0f;
 
 	//変装の効果時間
 	float disguiseTime_ = 10.0f;

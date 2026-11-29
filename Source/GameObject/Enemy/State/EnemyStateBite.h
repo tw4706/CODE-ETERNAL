@@ -1,9 +1,6 @@
 #pragma once
 #include "EnemyStateBase.h"
 
-/// <summary>
-/// Šš‚İ‚Â‚«ó‘Ô
-/// </summary>
 class EnemyStateBite :public EnemyStateBase
 {
 public:

@@ -5,7 +5,7 @@ Trigger,MinX,MinY,MaxX,MaxY,Delay,Text,Read,Style,Path
 Start,,,,,0.6,……映った。聞こえる？\n地上まで、わたしが誘導する。,映った。聞こえる？　地上まで、わたしが誘導する。,ノーマル,data/Sound/Voice/Navi/Tutorial_01.wav
 Zone,4,11,5,13,0,隣の広間にゾンビが2体。\n変装して、歩いてすり抜けて。,となりの広間に、ゾンビが2体。変装して、歩いてすり抜けて。,ノーマル,data/Sound/Voice/Navi/Tutorial_02.wav
 Zone,7,10,8,14,0.3,ゆっくり。\nあいつらは、急ぐものを人間だと思う。,ゆっくり。あいつらは、急ぐものを人間だと思う。,ささやき,data/Sound/Voice/Navi/Tutorial_03.wav
-Zone,12,10,13,12,0,この部屋は、戦うしかない。\n近くは斧で、遠くは銃で。,この部屋は、たたかうしかない。ちかくはおので、とおくはじゅうで。,ノーマル,data/Sound/Voice/Navi/Tutorial_04b.wav
+Zone,12,10,13,12,0,変装はもう使えない。\nこの部屋は、戦うしかない。,へんそうは、もう使えない。このへやは、たたかうしかない。,ノーマル,data/Sound/Voice/Navi/Tutorial_04b.wav
 Zone,16,6,16,7,0,よく抜けた。出口の前に槍持ちが1体。\n突きに合わせて、はじいて。,よく抜けた。出口の前に、やりもちがいったい。突きに合わせて、はじいて。,ノーマル,data/Sound/Voice/Navi/Tutorial_05.wav
 Parry,,,,,0,来る！　今、はじいて！,来る！　今、はじいて！,ノーマル,data/Sound/Voice/Navi/Tutorial_06.wav
 Seen,,,,,0,走ったでしょ。\nあいつらの前では、ゆっくり。,走ったでしょ。あいつらの前では、ゆっくり。,哀しみ,data/Sound/Voice/Navi/Tutorial_07.wav

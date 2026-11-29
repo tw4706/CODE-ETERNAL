@@ -58,6 +58,13 @@ public:
 	void SetAmmo(int maxAmmo, int reserveAmmo);
 
 	/// <summary>
+	/// 持っている弾の合計から弾数を設定する(マガジンに詰められるだけ詰め、残りを予備にする)
+	/// </summary>
+	/// <param name="maxAmmo">マガジンの最大弾数</param>
+	/// <param name="totalAmmo">マガジンと予備を合わせた弾数</param>
+	void SetTotalAmmo(int maxAmmo, int totalAmmo);
+
+	/// <summary>
 	/// 弾の追加
 	/// </summary>
 	/// <param name="ammo">加える弾数</param>

@@ -43,7 +43,7 @@ public:
 	/// <param name="path">モデルのパス</param>
 	static bool IsLoaded(const std::wstring& path);
 
-	void Draw();
+	void Draw() const;
 
 	/// <summary>
 	/// 行列のセット

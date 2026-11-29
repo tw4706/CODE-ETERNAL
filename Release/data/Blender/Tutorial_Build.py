@@ -1,5 +1,6 @@
 # チュートリアル(1面:物資集積所の地下)のステージを組み立てて、Tutorial.blend と FBX を書き出すスクリプト
 # 使い方: blender -b --python data/Blender/Tutorial_Build.py
+# 木箱とドラム缶は Props/ の配布モデル(Box.fbx, Barrel.fbx)を置く
 #
 # マス座標は他のステージと同じ(1マス=2m、xは東、yは南に増える。マス(x,y)の左上の角はBlenderの(2x, -2y))
 # Start_Marker(1,14) と Goal_Marker(17,1) でマス座標を合わせる決まり(Stage.cpp)なので、20×16マスで作る
@@ -14,10 +15,17 @@ import math
 import os
 import random
 import shutil
+import sys
+
+import mathutils
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import DxExport  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.dirname(HERE)
 TEXTURES = os.path.join(HERE, "Textures")
+PROPS = os.path.join(HERE, "Props")
 FBX_DIR = os.path.join(DATA, "FBX")
 FBM_DIR = os.path.join(FBX_DIR, "Tutorial_Draw.fbm")
 
@@ -64,8 +72,12 @@ TEXTURE_FILES = {
     "M_Floor_Warehouse": "M_Floor_Warehouse_col.jpg", "M_Wall_Warehouse": "M_Wall_Warehouse_col.jpg",
     "M_Pillar": "M_Pillar_col.jpg", "M_Crate": "M_Crate_col.jpg", "M_Crate_Dark": "M_Crate_Dark_col.jpg",
     "M_Barrel": "M_Barrel_col.jpg", "M_Shelf": "M_Shelf_col.jpg", "M_Cardboard": "M_Cardboard_col.jpg",
-    "M_Iron": "M_Iron_col.jpg",
+    "M_Iron": "M_Iron_col.jpg", "M_WoodBox": "M_WoodBox_col.jpg", "M_Drum": "M_Drum_col.jpg",
 }
+
+# 配布モデルを置く物(Props/の中のFBX、色のテクスチャ)。main()で読み込む
+PROP_FILES = {"M_WoodBox": "Box.fbx", "M_Drum": "Barrel.fbx"}
+PROP_FACES = {}
 FLAT_COLORS = {
     "M_PaintYellow": (0.75, 0.6, 0.1, 1.0), "M_PaintRed": (0.55, 0.08, 0.06, 1.0),
     "M_Lamp": (1.0, 0.92, 0.7, 1.0), "M_Exit": (0.1, 0.85, 0.3, 1.0),
@@ -110,6 +122,18 @@ class Builder:
         self.name = name
         self.verts = []
         self.faces = []          # (頂点番号のタプル, マテリアル名)
+        self.face_uvs = {}       # 面の番号 -> UVのリスト(配布モデルの面だけ。他は箱で投影する)
+
+    def model(self, mat, pos, height, rot_z=0.0):
+        """配布モデルを置く。pos=底面の中心、height=高さに合わせて大きさを変える"""
+        faces = PROP_FACES[mat]
+        scale = height / DxExport.prop_size(faces)[2]
+        m = mathutils.Matrix.Translation(pos) @ mathutils.Matrix.Rotation(rot_z, 4, "Z") @ mathutils.Matrix.Scale(scale, 4)
+        for co, uvs in faces:
+            base = len(self.verts)
+            self.verts += [tuple(m @ p) for p in co]
+            self.face_uvs[len(self.faces)] = uvs
+            self.faces.append((tuple(range(base, base + len(co))), mat))
 
     def quad(self, a, b, c, d, mat):
         base = len(self.verts)
@@ -169,7 +193,11 @@ class Builder:
 
         #テクスチャは面の向きに合わせて箱で投影する
         uv = mesh.uv_layers.new(name="UVMap")
-        for poly, (_, m) in zip(mesh.polygons, self.faces):
+        for i, (poly, (_, m)) in enumerate(zip(mesh.polygons, self.faces)):
+            if i in self.face_uvs:
+                for li, face_uv in zip(poly.loop_indices, self.face_uvs[i]):
+                    uv.data[li].uv = face_uv
+                continue
             n = poly.normal
             tile = TILE.get(m, 1.0)
             for li in poly.loop_indices:
@@ -273,12 +301,17 @@ def build_walls(b):
 def build_props(b):
     for (x, y) in CRATE_CELLS:
         cx, cy = cell_center(x, y)
-        b.box(cx - 0.8, cy - 0.8, 0, cx + 0.8, cy + 0.8, 0.9, "M_Crate")
-        b.box(cx - 0.55, cy - 0.5, 0.9, cx + 0.45, cy + 0.5, 1.6, random.choice(["M_Crate_Dark", "M_Cardboard"]))
+        #下に2×2、上に1つ(上は前と同じく木箱か段ボール)
+        for ox, oy in ((-0.4, -0.4), (0.4, -0.4), (-0.4, 0.4), (0.4, 0.4)):
+            b.model("M_WoodBox", (cx + ox, cy + oy, 0), 0.8, rot_z=math.pi / 2 if (ox > 0) == (oy > 0) else 0.0)
+        if random.choice(["M_Crate_Dark", "M_Cardboard"]) == "M_Cardboard":
+            b.box(cx - 0.55, cy - 0.5, 0.8, cx + 0.45, cy + 0.5, 1.6, "M_Cardboard")
+        else:
+            b.model("M_WoodBox", (cx - 0.05, cy, 0.8), 0.8, rot_z=0.2)
     for (x, y) in DRUM_CELLS:
         cx, cy = cell_center(x, y)
-        for ox, oy in ((-0.4, -0.4), (0.4, -0.35), (-0.35, 0.4), (0.4, 0.4)):
-            b.prism(cx + ox, cy + oy, 0, 1.0, 0.32, "M_Barrel")
+        for i, (ox, oy) in enumerate(((-0.4, -0.4), (0.4, -0.35), (-0.35, 0.4), (0.4, 0.4))):
+            b.model("M_Drum", (cx + ox, cy + oy, 0), 1.0, rot_z=i * 1.3)
     for (x, y) in SHELF_CELLS:
         x0, y0 = cell_x(x) + 0.1, cell_y(y) - 0.2
         x1, y1 = cell_x(x + 1) - 0.1, cell_y(y) - 1.0
@@ -346,6 +379,8 @@ def export(coll, path, with_textures):
 
 def main():
     bpy.ops.wm.read_factory_settings(use_empty=True)
+    for mat, file in PROP_FILES.items():
+        PROP_FACES[mat] = DxExport.load_prop(os.path.join(PROPS, file), os.path.join(TEXTURES, TEXTURE_FILES[mat]))
     copy_textures()
 
     scene = bpy.context.scene
@@ -360,6 +395,8 @@ def main():
     bpy.ops.wm.save_as_mainfile(filepath=os.path.join(HERE, "Tutorial.blend"))
     export(col_coll, os.path.join(FBX_DIR, "Tutorial_Col.fbx"), False)
     export(draw_coll, os.path.join(FBX_DIR, "Tutorial_Draw.fbx"), True)
+    # 配っているDxLibはFBXを読めないので、MV1への変換用に.xも書き出す
+    DxExport.write_x(list(draw_coll.objects), os.path.join(FBX_DIR, "Tutorial_Draw.x"), "Tutorial_Draw.fbm")
 
 
 main()

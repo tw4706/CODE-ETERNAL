@@ -49,7 +49,8 @@ class BossWall;
 class GameScene :public Scene
 {
 public:
-	GameScene(SceneManager& sceneManager, const StageInfo& stage, bool isRetry = false);
+	/// <param name="carryAmmo">前のステージから持ち越す弾の合計(-1なら持ち越さない)</param>
+	GameScene(SceneManager& sceneManager, const StageInfo& stage, bool isRetry = false, int carryAmmo = -1);
 	~GameScene();
 
 	/// <summary>
@@ -208,6 +209,11 @@ private:
 	void CheckGameEnd();
 
 	/// <summary>
+	/// 気付かれているかでBGMを切り替える
+	/// </summary>
+	void UpdateBgm();
+
+	/// <summary>
 	/// ボスを屋上に戻して登場演出を始める
 	/// </summary>
 	void StartBossIntro();
@@ -359,6 +365,10 @@ private:
 	//リトライで始めたかどうか
 	bool isRetry_ = false;
 
+	//前のステージから持ち越した弾の合計(マガジンと予備)。-1なら持ち越さず、最初の弾数で始める
+	//リトライでは、このステージに入ったときの弾数でやり直す
+	int carryAmmo_ = -1;
+
 	//タイトルのカメラから入る導入をするか
 	bool hasOpening_ = false;
 
@@ -371,5 +381,14 @@ private:
 
 	//導入で画面を写し取る画像
 	int openingScreen_ = -1;
+
+	//気付かれているときのBGMを続ける残り時間
+	float alertBgmTimer_ = 0.0f;
+
+	//ボス戦のBGMにしたかどうか
+	bool isBossBattle_ = false;
+
+	//終わりのジングルを鳴らしたかどうか
+	bool isEndJingle_ = false;
 };
 

@@ -3,6 +3,7 @@
 #include "Input.h"
 #include "SoundManager.h"
 #include "ButtonIcon.h"
+#include "LabelImage.h"
 #include <DxLib.h>
 #include <algorithm>
 #include <cmath>
@@ -11,9 +12,6 @@
 
 namespace
 {
-	//左に出すキャラクターの画像(無ければ出さない)
-	const wchar_t* const kCharacterPath = L"data/UI/ResultCharacter.png";
-
 	//ランクの画像(S,A,B,Cの順)
 	const wchar_t* const kRankImagePaths[] =
 	{
@@ -23,8 +21,31 @@ namespace
 		L"data/UI/scoreAttack_c.png",
 	};
 
+	//見出しの画像
+	const wchar_t* const kTitleImagePath = L"data/UI/result.png";
+
+	//表のラベルの画像
+	const wchar_t* const kLabelImagePaths[] =
+	{
+		L"data/UI/kill.png",
+		L"data/UI/maxCombo.png",
+		L"data/UI/totalScore.png",
+		L"data/UI/highScore.png",
+	};
+
+	//NEW RECORDの札と、ランクの上のRANKの画像
+	const wchar_t* const kNewRecordImagePath = L"data/UI/newRecord.png";
+	const wchar_t* const kRankLabelImagePath = L"data/UI/rank.png";
+
+	//画像を表示する高さ
+	constexpr int kTitleImageHeight = 44;
+	constexpr int kLabelImageHeight = 22;
+	constexpr int kNewRecordImageHeight = 22;
+
+	//NEW RECORDの札の画像は、表の一番下の線からこれだけ下に置く
+	constexpr int kNewRecordImageGap = 8;
+
 	//文字
-	const wchar_t* const kTitleText = L"RESULT";
 	const wchar_t* const kTimeUpText = L"TIME UP";
 	const wchar_t* const kGameOverText = L"GAME OVER";
 	const wchar_t* const kRankLabelText = L"RANK";
@@ -32,29 +53,42 @@ namespace
 	const std::vector<ButtonIcon::GuideItem> kGuideItems = { { L"B", L"ステージ選択" }, { L"A", L"リスタート" } };
 
 	//フォントの大きさと太さ
-	constexpr int kTitleFontSize = 46;
-	constexpr int kTitleFontThick = 6;
 	constexpr int kLabelFontSize = 18;
 	constexpr int kValueFontSize = 28;
 	constexpr int kBigValueFontSize = 38;
 	constexpr int kGuideFontSize = 20;
 	constexpr int kFontThick = 3;
 
-	//背景(ぼかしの強さと暗さ)
+	//背景
 	constexpr int kBlurPixel = 32;
 	constexpr int kBlurParam = 1400;
 	constexpr int kBackDarkAlpha = 130;
 
-	//キャラクターの画像(左下に寄せ、画面の高さに合わせる)
-	constexpr int kCharacterLeft = 0;
+	//左に出すプレイヤーのモデル
+	const wchar_t* const kPlayerModelPath = L"Data/MV1/Player.mv1";
+	constexpr float kModelScale = 1.0f;
+	constexpr float kModelYaw = -0.45f;				//少し表の方を向ける(ラジアン)
+	constexpr float kModelFadeTime = 0.6f;			//開いてから出きるまでの時間
+
+	//プレイヤーのモデルを描く画面
+	constexpr int kModelScreenX = 250;				//画面上でモデルが立つ横の位置
+	constexpr int kModelScreenWidth = 500;
+
+	//プレイヤーのモデルを映すカメラ
+	constexpr float kModelCameraFov = 30.0f * DX_PI_F / 180.0f;
+	constexpr float kModelCameraDistance = 460.0f;
+	constexpr float kModelLookY = 90.0f;			//見る高さ
+	constexpr float kModelCameraNear = 10.0f;
+	constexpr float kModelCameraFar = 2000.0f;
+	const VECTOR kModelLightDir = VGet(0.4f, -0.5f, 1.0f);
 
 	//見出し
 	constexpr int kTableLeft = 406;
 	constexpr int kTableRight = 872;
-	constexpr int kTitleY = 180;
+	constexpr int kTitleCenterY = 203;
 	constexpr int kSubTitleY = 152;
 
-	//表(行の区切り線のY。5本の線の間が4行になる)
+	//表
 	constexpr int kRowLines[] = { 265, 327, 387, 457, 519 };
 	constexpr int kRowNum = 4;
 	constexpr int kLabelX = 440;
@@ -63,7 +97,7 @@ namespace
 	constexpr int kRowSlide = 30;			//行が出るときに右からずれてくる量
 	constexpr float kRowFadeTime = 0.25f;	//行が出きるまでの時間
 
-	//NEW RECORDの札(大きい状態からポンと縮んで出て、そのあと点滅する)
+	//NEW RECORDの札
 	constexpr int kNewRecordGap = 12;
 	constexpr float kNewRecordDelay = 0.15f;		//行が出てから札が出るまで
 	constexpr float kNewRecordPopTime = 0.2f;		//縮みきるまでの時間
@@ -75,32 +109,13 @@ namespace
 	constexpr float kRankCenterX = 1037.0f;
 	constexpr float kRankCenterY = 392.0f;
 	constexpr int kRankLabelY = 250;		//画像の上に出すRANKの文字
-	constexpr double kRankImageScale = 1.0;	//ランク画像(512x512)の拡大率(縮めずにそのままの大きさ)
+	constexpr double kRankImageScale = 1.0;	//ランク画像(512x512)の拡大率
 
-	//ランクの叩きつけ(大きい状態から加速して縮み、少し縮みすぎてから戻る)
+	//ランクの叩きつけ
 	constexpr float kRankDropTime = 0.16f;		//叩きつけるまでの時間
 	constexpr float kRankSettleTime = 0.2f;		//縮みすぎから戻るまでの時間
 	constexpr double kRankStartScale = 2.4;		//出始めの拡大率
 	constexpr double kRankSquashScale = 0.9;	//叩きつけた瞬間の拡大率
-
-	//叩きつけた瞬間の揺れ・画面の白い光・広がる衝撃の輪
-	constexpr float kShakeTime = 0.3f;
-	constexpr float kShakePower = 12.0f;
-	constexpr float kFlashTime = 0.3f;
-	constexpr int kFlashAlpha = 170;
-	constexpr float kShockTime = 0.45f;
-	constexpr float kShockStartRadius = 110.0f;
-	constexpr float kShockEndRadius = 330.0f;
-	constexpr float kShockThick = 10.0f;
-	constexpr int kShockAlpha = 200;
-
-	//Sランクだけ後ろで回る光の筋
-	constexpr int kRayNum = 12;
-	constexpr float kRayHalfAngle = 0.09f;		//1本の筋の太さの半分(ラジアン)
-	constexpr float kRayLength = 340.0f;
-	constexpr float kRaySpeed = 0.4f;			//回る速さ(ラジアン/秒)
-	constexpr float kRayFadeTime = 0.3f;
-	constexpr int kRayAlpha = 90;
 
 	//カウントアップ中に音を鳴らす間隔
 	constexpr float kCountSeInterval = 0.06f;
@@ -126,11 +141,9 @@ namespace
 	const unsigned int kValueColor = GetColor(238, 234, 228);
 	const unsigned int kLineColor = GetColor(160, 155, 150);
 	const unsigned int kRedColor = GetColor(200, 30, 30);
-	const unsigned int kWhiteColor = GetColor(255, 255, 255);
-	const unsigned int kGoldColor = GetColor(255, 210, 80);
 
 	/// <summary>
-	/// 終わりに近づくほどゆっくりになる補間(0から1)
+	/// 終わりに近づくほどゆっくりになる補間
 	/// </summary>
 	float EaseOut(float rate)
 	{
@@ -174,8 +187,15 @@ Result::Result()
 Result::~Result()
 {
 	if (backHandle_ != -1) DeleteGraph(backHandle_);
-	if (characterHandle_ != -1) DeleteGraph(characterHandle_);
+	if (modelScreen_ != -1) DeleteGraph(modelScreen_);
 	for (int& handle : rankHandles_)
+	{
+		if (handle != -1) DeleteGraph(handle);
+	}
+	if (titleHandle_ != -1) DeleteGraph(titleHandle_);
+	if (newRecordHandle_ != -1) DeleteGraph(newRecordHandle_);
+	if (rankLabelHandle_ != -1) DeleteGraph(rankLabelHandle_);
+	for (int& handle : labelHandles_)
 	{
 		if (handle != -1) DeleteGraph(handle);
 	}
@@ -187,21 +207,54 @@ void Result::Init(const RankBorder& rankBorder)
 	isOpen_ = false;
 
 	//フォントと画像は最初の1回だけ作る
-	titleFontHandle_.Create(kTitleFontSize, kTitleFontThick, GameFont::kLatin);
 	labelFontHandle_.Create(kLabelFontSize, kFontThick, GameFont::kLatin);
 	valueFontHandle_.Create(kValueFontSize, kFontThick, GameFont::kLatin);
 	bigValueFontHandle_.Create(kBigValueFontSize, kFontThick, GameFont::kLatin);
 	guideFontHandle_.Create(kGuideFontSize, kFontThick);
-	if (characterHandle_ == -1)
+
+	//プレイヤーのモデルは最初の1回だけ読み込む
+	if (resultPlayerModel_.GetHandle() == -1)
 	{
-		characterHandle_ = LoadGraph(kCharacterPath);
+		resultPlayerModel_.Load(kPlayerModelPath);
+		resultPlayerAnimation_.Init(resultPlayerModel_.GetHandle());
+		resultPlayerAnimation_.RegisterAnimName(Animation::AnimationState::Standing, L"Player|Standing");
+		resultPlayerAnimation_.ChangeState(Animation::AnimationState::Standing);
+		resultPlayerModel_.SetMatrix(Matrix4x4::Scale(kModelScale, kModelScale, kModelScale) * Matrix4x4::RotateY(kModelYaw));
 	}
-	for (int i = 0; i < static_cast<int>(Rank::Num); ++i)
+
+	//プレイヤーのモデルを描く透明つきの画面
+	if (modelScreen_ == -1)
+	{
+		modelScreen_ = MakeScreen(kModelScreenWidth, Game::kScreenHeight, TRUE);
+	}
+
+	for (int i = 0; i < static_cast<int>(Rank::None); ++i)
 	{
 		if (rankHandles_[i] == -1)
 		{
 			rankHandles_[i] = LoadGraph(kRankImagePaths[i]);
 		}
+	}
+
+	//見出しとラベルの画像は、表示する高さに縮めて読み込む
+	if (titleHandle_ == -1)
+	{
+		titleHandle_ = LabelImage::Load(kTitleImagePath, kTitleImageHeight);
+	}
+	for (int i = 0; i < static_cast<int>(std::size(labelHandles_)); ++i)
+	{
+		if (labelHandles_[i] == -1)
+		{
+			labelHandles_[i] = LabelImage::Load(kLabelImagePaths[i], kLabelImageHeight);
+		}
+	}
+	if (newRecordHandle_ == -1)
+	{
+		newRecordHandle_ = LabelImage::Load(kNewRecordImagePath, kNewRecordImageHeight);
+	}
+	if (rankLabelHandle_ == -1)
+	{
+		rankLabelHandle_ = LabelImage::Load(kRankLabelImagePath, kLabelImageHeight);
 	}
 }
 
@@ -217,15 +270,20 @@ void Result::Open(bool isTimeUp, int score, int killCount, int maxCombo, int pre
 
 	//次の描画で背景を写し取り直す
 	isCaptured_ = false;
+
+	//立ち姿を最初から流す
+	resultPlayerAnimation_.SetProgress(0.0f);
 }
 
 Result::Choice Result::Update(float deltaTime)
 {
 	if (!isOpen_) return Choice::None;
 
+	resultPlayerAnimation_.Update(deltaTime);
+
 	const Input& input = Input::GetInstance();
 
-	//光の筋や衝撃の輪を動かし続けるため、時間は数え終わったあとも進める
+	//時間は数え終わったあとも進める
 	const float prevTime = elapsedTime_;
 	elapsedTime_ += deltaTime;
 
@@ -258,7 +316,7 @@ Result::Choice Result::Update(float deltaTime)
 	return Choice::None;
 }
 
-void Result::Draw() const
+void Result::Draw()
 {
 	if (!isOpen_) return;
 
@@ -272,27 +330,21 @@ void Result::Draw() const
 	DrawBox(0, 0, Game::kScreenWidth, Game::kScreenHeight, Game::BlackColor(), TRUE);
 	SetDrawBlendMode(DX_BLENDMODE_NOBLEND, 0);
 
-	//左のキャラクター(画像があるときだけ。下端を画面の下にそろえる)
-	if (characterHandle_ != -1)
-	{
-		int width = 0;
-		int height = 0;
-		GetGraphSize(characterHandle_, &width, &height);
-		DrawGraph(kCharacterLeft, Game::kScreenHeight - height, characterHandle_, TRUE);
-	}
+	//左のプレイヤー
+	DrawPlayerModel();
 
 	//見出し。上に小さく、どう終わったか
 	const int centerX = (kTableLeft + kTableRight) / 2;
 	const wchar_t* subTitle = isTimeUp_ ? kTimeUpText : kGameOverText;
 	DrawStringToHandle(centerX - GetWidth(subTitle, labelFontHandle_.Get()) / 2, kSubTitleY, subTitle, kRedColor, labelFontHandle_.Get());
-	DrawStringToHandle(centerX - GetWidth(kTitleText, titleFontHandle_.Get()) / 2, kTitleY, kTitleText, kTitleColor, titleFontHandle_.Get());
+	DrawRotaGraph(centerX, kTitleCenterY, 1.0, 0.0, titleHandle_, TRUE);
 
 	DrawTable();
 	DrawRank();
 	DrawGuide();
 }
 
-void Result::CaptureBackground() const
+void Result::CaptureBackground()
 {
 	if (isCaptured_) return;
 
@@ -316,16 +368,17 @@ void Result::DrawTable() const
 	struct Row
 	{
 		float startTime;
-		const wchar_t* label;
+		const wchar_t* label;	//画像が無いときに出す文字
+		int labelHandle;		//ラベルの画像(-1なら文字で出す)
 		int value;
 		bool isBig;
 	};
 	const Row rows[kRowNum] =
 	{
-		{ kKillStartTime, L"ENEMIES KILLED", GetCountUpValue(killCount_, kKillStartTime, kKillDuration), false },
-		{ kComboStartTime, L"MAX COMBO", GetCountUpValue(maxCombo_, kComboStartTime, kComboDuration), false },
-		{ kScoreStartTime, L"TOTAL SCORE", GetCountUpValue(score_, kScoreStartTime, kScoreDuration), true },
-		{ kHighScoreTime, L"HIGH SCORE", highScore, false },
+		{ kKillStartTime, L"ENEMIES KILLED", labelHandles_[0], GetCountUpValue(killCount_, kKillStartTime, kKillDuration), false },
+		{ kComboStartTime, L"MAX COMBO", labelHandles_[1], GetCountUpValue(maxCombo_, kComboStartTime, kComboDuration), false },
+		{ kScoreStartTime, L"TOTAL SCORE", labelHandles_[2], GetCountUpValue(score_, kScoreStartTime, kScoreDuration), true },
+		{ kHighScoreTime, L"HIGH SCORE", labelHandles_[3], highScore, false },
 	};
 
 	//一番上の線
@@ -351,7 +404,17 @@ void Result::DrawTable() const
 		//ラベル(左揃え)と値(右揃え)を行の高さの真ん中に置く
 		SetDrawBlendMode(DX_BLENDMODE_ALPHA, alpha);
 		const int middle = (top + bottom) / 2;
-		DrawStringToHandle(kLabelX + slide, middle - kLabelFontSize / 2, row.label, kLabelColor, labelFontHandle_.Get());
+		if (row.labelHandle != -1)
+		{
+			int labelW = 0;
+			int labelH = 0;
+			LabelImage::GetSize(row.labelHandle, &labelW, &labelH);
+			DrawGraph(kLabelX + slide, middle - labelH / 2, row.labelHandle, TRUE);
+		}
+		else
+		{
+			DrawStringToHandle(kLabelX + slide, middle - kLabelFontSize / 2, row.label, kLabelColor, labelFontHandle_.Get());
+		}
 
 		const int valueFont = row.isBig ? bigValueFontHandle_.Get() : valueFontHandle_.Get();
 		const int valueSize = row.isBig ? kBigValueFontSize : kValueFontSize;
@@ -365,8 +428,6 @@ void Result::DrawTable() const
 			const float tagTime = elapsedTime_ - row.startTime - kNewRecordDelay;
 			if (tagTime >= 0.0f)
 			{
-				const int font = labelFontHandle_.Get();
-				const int tagWidth = GetWidth(kNewRecordText, font);
 				const float popRate = std::clamp(tagTime / kNewRecordPopTime, 0.0f, 1.0f);
 				const float tagScale = kNewRecordStartScale + (1.0f - kNewRecordStartScale) * EaseOut(popRate);
 				int tagAlpha = static_cast<int>(255 * popRate);
@@ -376,12 +437,30 @@ void Result::DrawTable() const
 					tagAlpha = kBlinkMinAlpha + static_cast<int>((255 - kBlinkMinAlpha) * wave);
 				}
 
-				//札の真ん中を中心に拡大する
-				const float tagCenterX = static_cast<float>(valueX - kNewRecordGap) - tagWidth * 0.5f;
-				const float tagCenterY = static_cast<float>(middle);
 				SetDrawBlendMode(DX_BLENDMODE_ALPHA, tagAlpha * alpha / 255);
-				DrawExtendStringFToHandle(tagCenterX - tagWidth * tagScale * 0.5f, tagCenterY - kLabelFontSize * tagScale * 0.5f,
-					tagScale, tagScale, kNewRecordText, kRedColor, font);
+				if (newRecordHandle_ != -1)
+				{
+					//画像は横に長いので、表のすぐ下で数字の右端にそろえ、札の真ん中を中心に拡大する
+					int tagW = 0;
+					int tagH = 0;
+					LabelImage::GetSize(newRecordHandle_, &tagW, &tagH);
+					const float tagCenterX = static_cast<float>(kValueRightX) - tagW * 0.5f;
+					const float tagCenterY = static_cast<float>(bottom + kNewRecordImageGap) + tagH * 0.5f;
+					const int prevDrawMode = GetDrawMode();
+					SetDrawMode(DX_DRAWMODE_BILINEAR);
+					DrawRotaGraphF(tagCenterX, tagCenterY, tagScale, 0.0, newRecordHandle_, TRUE);
+					SetDrawMode(prevDrawMode);
+				}
+				else
+				{
+					//画像が無いときは、数字の左に文字の札を出す
+					const int font = labelFontHandle_.Get();
+					const int tagWidth = GetWidth(kNewRecordText, font);
+					const float tagCenterX = static_cast<float>(valueX - kNewRecordGap) - tagWidth * 0.5f;
+					const float tagCenterY = static_cast<float>(middle);
+					DrawExtendStringFToHandle(tagCenterX - tagWidth * tagScale * 0.5f, tagCenterY - kLabelFontSize * tagScale * 0.5f,
+						tagScale, tagScale, kNewRecordText, kRedColor, font);
+				}
 			}
 		}
 	}
@@ -394,7 +473,6 @@ void Result::DrawRank() const
 
 	const float time = elapsedTime_ - kRankTime;
 	const float impact = elapsedTime_ - kRankImpactTime;	//叩きつけてからの時間(叩きつける前はマイナス)
-	const bool isRankS = (GetRank() == Rank::S);
 
 	//大きい状態から加速して縮み、叩きつけたら少し縮みすぎてから戻る
 	double scale = kRankImageScale;
@@ -410,36 +488,16 @@ void Result::DrawRank() const
 		scale = kRankSquashScale + (kRankImageScale - kRankSquashScale) * EaseOut(impact / kRankSettleTime);
 	}
 
-	//叩きつけた直後はだんだん弱くなるように揺らす
-	float shakeX = 0.0f;
-	float shakeY = 0.0f;
-	if (impact >= 0.0f && impact < kShakeTime)
-	{
-		const float rest = 1.0f - impact / kShakeTime;
-		const float power = kShakePower * rest * rest;
-		shakeX = std::sin(impact * 90.0f) * power;
-		shakeY = std::cos(impact * 73.0f) * power;
-	}
-
 	//表の見出しと同じ並びになるよう、画像の上にRANKの文字
 	const int centerX = static_cast<int>(kRankCenterX);
 	SetDrawBlendMode(DX_BLENDMODE_ALPHA, alpha);
-	DrawStringToHandle(centerX - GetWidth(kRankLabelText, labelFontHandle_.Get()) / 2, kRankLabelY, kRankLabelText, kLabelColor, labelFontHandle_.Get());
-
-	//Sランクは後ろで光の筋が回る
-	if (isRankS && impact >= 0.0f)
+	if (rankLabelHandle_ != -1)
 	{
-		DrawRankRays(impact);
+		DrawRotaGraph(centerX, kRankLabelY + kLabelFontSize / 2, 1.0, 0.0, rankLabelHandle_, TRUE);
 	}
-
-	//叩きつけた瞬間に広がる輪
-	if (impact >= 0.0f && impact < kShockTime)
+	else
 	{
-		const float rate = impact / kShockTime;
-		const float radius = kShockStartRadius + (kShockEndRadius - kShockStartRadius) * EaseOut(rate);
-		const float thick = kShockThick * (1.0f - rate) + 1.0f;
-		SetDrawBlendMode(DX_BLENDMODE_ADD, static_cast<int>(kShockAlpha * (1.0f - rate)));
-		DrawCircleAA(kRankCenterX, kRankCenterY, radius, 64, isRankS ? kGoldColor : kWhiteColor, FALSE, thick);
+		DrawStringToHandle(centerX - GetWidth(kRankLabelText, labelFontHandle_.Get()) / 2, kRankLabelY, kRankLabelText, kLabelColor, labelFontHandle_.Get());
 	}
 
 	//ランクの画像を真ん中に(出るときの拡大中にギザギザしないようバイリニアで描く)
@@ -447,34 +505,45 @@ void Result::DrawRank() const
 	const int prevDrawMode = GetDrawMode();
 	SetDrawMode(DX_DRAWMODE_BILINEAR);
 	SetDrawBlendMode(DX_BLENDMODE_ALPHA, alpha);
-	DrawRotaGraphF(kRankCenterX + shakeX, kRankCenterY + shakeY, scale, 0.0, rankHandle, TRUE);
+	DrawRotaGraphF(kRankCenterX, kRankCenterY, scale, 0.0, rankHandle, TRUE);
 	SetDrawMode(prevDrawMode);
 
-	//叩きつけた瞬間に画面全体を白く光らせる
-	if (impact >= 0.0f && impact < kFlashTime)
-	{
-		SetDrawBlendMode(DX_BLENDMODE_ALPHA, static_cast<int>(kFlashAlpha * (1.0f - impact / kFlashTime)));
-		DrawBox(0, 0, Game::kScreenWidth, Game::kScreenHeight, kWhiteColor, TRUE);
-	}
 	SetDrawBlendMode(DX_BLENDMODE_NOBLEND, 0);
 }
 
-void Result::DrawRankRays(float impactTime) const
+void Result::DrawPlayerModel() const
 {
-	//加算で重ねて光らせる。叩きつけたあとに浮かび上がり、ゆっくり回り続ける
-	const float fade = std::clamp(impactTime / kRayFadeTime, 0.0f, 1.0f);
-	const float baseAngle = impactTime * kRaySpeed;
-	SetDrawBlendMode(DX_BLENDMODE_ADD, static_cast<int>(kRayAlpha * fade));
-	for (int i = 0; i < kRayNum; ++i)
-	{
-		//中心から外に向かって広がる細い三角形を1本の筋にする
-		const float angle = baseAngle + DX_TWO_PI_F * i / kRayNum;
-		const float x1 = kRankCenterX + std::cos(angle - kRayHalfAngle) * kRayLength;
-		const float y1 = kRankCenterY + std::sin(angle - kRayHalfAngle) * kRayLength;
-		const float x2 = kRankCenterX + std::cos(angle + kRayHalfAngle) * kRayLength;
-		const float y2 = kRankCenterY + std::sin(angle + kRayHalfAngle) * kRayLength;
-		DrawTriangleAA(kRankCenterX, kRankCenterY, x1, y1, x2, y2, kGoldColor, TRUE);
-	}
+	if (resultPlayerModel_.GetHandle() == -1 || modelScreen_ == -1) return;
+
+	//描き先を変えるとカメラはリセットされるので、ライトと霧だけ覚えておく
+	const int prevScreen = GetDrawScreen();
+	const VECTOR prevLightDir = GetLightDirection();
+	const int prevFog = GetFogEnable();
+
+	//専用の画面に描く
+	SetDrawScreen(modelScreen_);
+	ClearDrawScreen();
+	SetUseZBuffer3D(TRUE);
+	SetWriteZBuffer3D(TRUE);
+	SetFogEnable(FALSE);
+
+	//原点に立つモデルを正面から見る
+	SetupCamera_Perspective(kModelCameraFov);
+	SetCameraNearFar(kModelCameraNear, kModelCameraFar);
+	SetCameraPositionAndTarget_UpVecY(VGet(0.0f, kModelLookY, -kModelCameraDistance), VGet(0.0f, kModelLookY, 0.0f));
+	SetLightDirection(kModelLightDir);
+	resultPlayerModel_.Draw();
+
+	//元の画面に戻す
+	SetDrawScreen(prevScreen);
+	SetLightDirection(prevLightDir);
+	SetFogEnable(prevFog);
+
+	//開いた直後はふわっと出す
+	const float fade = std::clamp(elapsedTime_ / kModelFadeTime, 0.0f, 1.0f);
+	SetDrawBlendMode(DX_BLENDMODE_ALPHA, static_cast<int>(255 * fade));
+	DrawGraph(kModelScreenX - kModelScreenWidth / 2, 0, modelScreen_, TRUE);
+	SetDrawBlendMode(DX_BLENDMODE_NOBLEND, 0);
 }
 
 void Result::DrawGuide() const

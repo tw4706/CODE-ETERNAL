@@ -1,6 +1,7 @@
 #include "Score.h"
 #include "GameTime.h"
 #include "Game.h"
+#include "LabelImage.h"
 #include <DxLib.h>
 #include <algorithm>
 #include <cmath>
@@ -33,6 +34,14 @@ namespace
 	const wchar_t* const kComboFramePath = L"data/UI/HPBar.png";
 	const wchar_t* const kComboFillPath = L"data/UI/PlayerHP.png";
 
+	//KILLとCOMBOの文字の画像と、表示する高さ
+	const wchar_t* const kKillImagePath = L"data/UI/kill.png";
+	const wchar_t* const kComboImagePath = L"data/UI/combo.png";
+	constexpr int kInfoImageHeight = 22;
+
+	//数字と文字の画像の間
+	constexpr int kInfoImageGap = 8;
+
 	//余白
 	constexpr int kMargin = 40;
 }
@@ -45,6 +54,8 @@ Score::~Score()
 {
 	if (comboFrameHandle_ != -1) DeleteGraph(comboFrameHandle_);
 	if (comboFillHandle_ != -1) DeleteGraph(comboFillHandle_);
+	if (killHandle_ != -1) DeleteGraph(killHandle_);
+	if (comboHandle_ != -1) DeleteGraph(comboHandle_);
 }
 
 
@@ -55,6 +66,8 @@ void Score::Init()
 	infoFontHandle_.Create(kInfoFontSize, kFontThick, GameFont::kLatin);
 	if (comboFrameHandle_ == -1) comboFrameHandle_ = LoadGraph(kComboFramePath);
 	if (comboFillHandle_ == -1) comboFillHandle_ = LoadGraph(kComboFillPath);
+	if (killHandle_ == -1) killHandle_ = LabelImage::Load(kKillImagePath, kInfoImageHeight);
+	if (comboHandle_ == -1) comboHandle_ = LabelImage::Load(kComboImagePath, kInfoImageHeight);
 }
 void Score::Update(float deltaTime)
 {
@@ -73,15 +86,48 @@ void Score::Draw()const
 	const int scoreWidth = GetDrawFormatStringWidthToHandle(scoreFontHandle_.Get(), L"SCORE %d", score_);
 	DrawFormatStringToHandle(Game::kScreenWidth - kMargin - scoreWidth, kScoreY, Game::WhiteColor(), scoreFontHandle_.Get(), L"SCORE %d", score_);
 
-	//キル数
-	const int killWidth = GetDrawFormatStringWidthToHandle(infoFontHandle_.Get(), L"KILL %d", killCount_);
-	DrawFormatStringToHandle(Game::kScreenWidth - kMargin - killWidth, kKillY, Game::WhiteColor(), infoFontHandle_.Get(), L"KILL %d", killCount_);
+	//キル数(右端に数字、その左にKILLの画像。画像が無ければ文字で出す)
+	const int infoMiddle = kInfoFontSize / 2;
+	if (killHandle_ != -1)
+	{
+		int imageW = 0;
+		int imageH = 0;
+		LabelImage::GetSize(killHandle_, &imageW, &imageH);
+		const int numberWidth = GetDrawFormatStringWidthToHandle(infoFontHandle_.Get(), L"%d", killCount_);
+		const int numberX = Game::kScreenWidth - kMargin - numberWidth;
+		DrawFormatStringToHandle(numberX, kKillY, Game::WhiteColor(), infoFontHandle_.Get(), L"%d", killCount_);
+		DrawGraph(numberX - kInfoImageGap - imageW, kKillY + infoMiddle - imageH / 2, killHandle_, TRUE);
+	}
+	else
+	{
+		const int killWidth = GetDrawFormatStringWidthToHandle(infoFontHandle_.Get(), L"KILL %d", killCount_);
+		DrawFormatStringToHandle(Game::kScreenWidth - kMargin - killWidth, kKillY, Game::WhiteColor(), infoFontHandle_.Get(), L"KILL %d", killCount_);
+	}
 
 	//コンボ中だけコンボ数と残り時間を出す
 	if (comboCount_ <= 0) return;
 
-	const int comboWidth = GetDrawFormatStringWidthToHandle(infoFontHandle_.Get(), L"%d COMBO", comboCount_);
-	DrawFormatStringToHandle(centerX - comboWidth / 2, kComboY, Game::YellowColor(), infoFontHandle_.Get(), L"%d COMBO", comboCount_);
+	//数字とCOMBOの画像を並べて真ん中にそろえる。画像は数字と同じ黄色に染める
+	if (comboHandle_ != -1)
+	{
+		int imageW = 0;
+		int imageH = 0;
+		LabelImage::GetSize(comboHandle_, &imageW, &imageH);
+		const int numberWidth = GetDrawFormatStringWidthToHandle(infoFontHandle_.Get(), L"%d", comboCount_);
+		const int left = centerX - (numberWidth + kInfoImageGap + imageW) / 2;
+		DrawFormatStringToHandle(left, kComboY, Game::YellowColor(), infoFontHandle_.Get(), L"%d", comboCount_);
+
+		int r = 0, g = 0, b = 0;
+		GetColor2(Game::YellowColor(), &r, &g, &b);
+		SetDrawBright(r, g, b);
+		DrawGraph(left + numberWidth + kInfoImageGap, kComboY + infoMiddle - imageH / 2, comboHandle_, TRUE);
+		SetDrawBright(255, 255, 255);
+	}
+	else
+	{
+		const int comboWidth = GetDrawFormatStringWidthToHandle(infoFontHandle_.Get(), L"%d COMBO", comboCount_);
+		DrawFormatStringToHandle(centerX - comboWidth / 2, kComboY, Game::YellowColor(), infoFontHandle_.Get(), L"%d COMBO", comboCount_);
+	}
 
 	//残り時間のゲージ
 	const int gaugeTop = kComboY + kComboGaugeOffsetY;

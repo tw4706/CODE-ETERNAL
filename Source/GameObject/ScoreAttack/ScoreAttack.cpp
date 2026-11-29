@@ -176,7 +176,7 @@ Result::Choice ScoreAttack::UpdateResult(float deltaTime)
 	}
 }
 
-void ScoreAttack::Draw() const
+void ScoreAttack::Draw()
 {
 	//制限時間のあるステージだけ残り時間を出す
 	if (isEnabled_)

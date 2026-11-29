@@ -1,5 +1,7 @@
 #include "EnemyStateAttack.h"
 #include "Enemy/EnemyBase.h"
+#include "EffectManager.h"
+#include "SoundManager.h"
 
 EnemyStateAttack::EnemyStateAttack(std::weak_ptr<EnemyBase> pEnemy) :
 	EnemyStateBase(pEnemy)
@@ -19,6 +21,10 @@ void EnemyStateAttack::Enter()
 
 	//UŒ‚‚ðŽn‚ß‚½‚±‚Æ‚ð’Ê’m
 	pEnemy->OnAttackStart();
+
+	//UŒ‚‚Ì—\’›
+	EffectManager::GetInstance().Play(EffectManager::EffectType::AttackWarning, pEnemy->GetHeadPos());
+	SoundManager::GetInstance().PlaySe3D(SoundManager::SeType::EnemyPrevAttack, pEnemy->GetHeadPos());
 
 	//‘¬“x‚ðƒŠƒZƒbƒg‚µ‚ÄŠ®‘S‚É’âŽ~
 	pEnemy->StopMove();

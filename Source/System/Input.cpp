@@ -20,7 +20,7 @@ namespace
 	//右スティックのデッドゾーン
 	constexpr float kSthickRightDeadZone = 0.04f;
 
-	//トリガーを押したとみなす値(0-255)
+	//トリガーを押したとみなす値
 	constexpr int kTriggerThreshold = 30;
 }
 

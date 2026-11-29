@@ -65,6 +65,27 @@ namespace
 	//聞いた位置ずれの最大の距離
 	constexpr float kHeardPosMax = 300.0f;
 
+	//見つけた瞬間の「！」を出す時間と、出始めに大きくする割合と時間
+	constexpr float kAlertMarkerTime = 1.2f;
+	constexpr float kAlertMarkerPopScale = 0.6f;
+	constexpr float kAlertMarkerPopTime = 0.15f;
+
+	//「！」を消し始める残り時間
+	constexpr float kAlertMarkerFadeTime = 0.3f;
+
+	//「！」を出す頭からの高さ
+	constexpr float kAlertMarkerHeight = 45.0f;
+
+	//「！」の棒の幅と高さ、点の半径、棒と点の間、ふちの太さ
+	constexpr float kAlertBarWidth = 8.0f;
+	constexpr float kAlertBarHeight = 22.0f;
+	constexpr float kAlertDotRadius = 4.5f;
+	constexpr float kAlertDotSpace = 4.0f;
+	constexpr float kAlertOutline = 2.0f;
+
+	//気づきかけているときの「！」の中身の濃さ(0から255)
+	constexpr int kAlertBackAlpha = 140;
+
 #ifdef _DEBUG
 	//デバッグ時の視野角の高さ
 	constexpr float kViewDebugHeight = 50.0f;
@@ -366,7 +387,7 @@ void EnemyBase::UpdateGroan(float deltaTime)
 			return param_.groanIntervalMin + (param_.groanIntervalMax - param_.groanIntervalMin) * rate;
 		};
 
-	//最初は間隔を決めるだけ(全員が同時に鳴かないように)
+	//最初は間隔を決めるだけ
 	if (groanTimer_ < 0.0f)
 	{
 		groanTimer_ = nextInterval();
@@ -1182,6 +1203,11 @@ void EnemyBase::UpdateBlackboard(float deltaTime)
 		blackboard_.hearTurnTime -= deltaTime;
 	}
 
+	//見つけた瞬間から「！」を出す
+	if (blackboard_.isAlert && !wasAlertForMarker_) alertMarkerTimer_ = kAlertMarkerTime;
+	wasAlertForMarker_ = blackboard_.isAlert;
+	alertMarkerTimer_ = (std::max)(alertMarkerTimer_ - deltaTime, 0.0f);
+
 	//音を無視する時間を減らす
 	if (blackboard_.hearCoolDownTime > 0.0f)
 	{
@@ -1315,4 +1341,69 @@ bool EnemyBase::HasLineOfSight(const Vector3& from, const Vector3& to, float eye
 	MV1_COLL_RESULT_POLY hit = MV1CollCheck_Line(stageModelHandle_, -1, start, end);
 
 	return hit.HitFlag == false;
+}
+
+void EnemyBase::DrawAlertMarker() const
+{
+	if (isHidden_ || IsDying() || IsBoss()) return;
+
+	//見つけた瞬間か、気づきかけている(発見ゲージが溜まりかけている)ときだけ出す
+	const bool isFound = alertMarkerTimer_ > 0.0f;
+	const float gauge = blackboard_.detectGauge;
+	if (!isFound && (blackboard_.isAlert || gauge <= 0.0f)) return;
+
+	//頭の上の位置を画面の座標にする。カメラの後ろや描画範囲の外なら出さない
+	Vector3 markerPos = GetHeadPos();
+	markerPos.y += kAlertMarkerHeight;
+	const VECTOR screenPos = ConvWorldPosToScreenPos(markerPos.ToDxlibVector());
+	if (screenPos.z <= 0.0f || screenPos.z >= 1.0f) return;
+
+	//見つけた瞬間は出始めに大きくして弾ませ、終わり際に消していく
+	float scale = 1.0f;
+	float alphaRate = 1.0f;
+	if (isFound)
+	{
+		const float elapsed = kAlertMarkerTime - alertMarkerTimer_;
+		scale += kAlertMarkerPopScale * (std::max)(1.0f - elapsed / kAlertMarkerPopTime, 0.0f);
+		alphaRate = (std::min)(alertMarkerTimer_ / kAlertMarkerFadeTime, 1.0f);
+	}
+
+	//「！」の形(下から点、すき間、棒の順に積む)
+	const float halfWidth = kAlertBarWidth * 0.5f * scale;
+	const float dotRadius = kAlertDotRadius * scale;
+	const float barHeight = kAlertBarHeight * scale;
+	const float x = screenPos.x;
+	const float dotY = screenPos.y - dotRadius;
+	const float barBottom = dotY - dotRadius - kAlertDotSpace * scale;
+	const float barTop = barBottom - barHeight;
+
+	const unsigned int foundColor = GetColor(230, 40, 40);
+	const unsigned int gaugeColor = GetColor(255, 170, 40);
+	const unsigned int black = Game::BlackColor();
+
+	SetDrawBlendMode(DX_BLENDMODE_ALPHA, static_cast<int>(255 * alphaRate));
+
+	//黒いふち
+	DrawBoxAA(x - halfWidth - kAlertOutline, barTop - kAlertOutline, x + halfWidth + kAlertOutline, barBottom + kAlertOutline, black, TRUE);
+	DrawCircleAA(x, dotY, dotRadius + kAlertOutline, 16, black, TRUE);
+
+	if (isFound)
+	{
+		//見つけた瞬間は赤で塗りつぶす
+		DrawBoxAA(x - halfWidth, barTop, x + halfWidth, barBottom, foundColor, TRUE);
+		DrawCircleAA(x, dotY, dotRadius, 16, foundColor, TRUE);
+	}
+	else
+	{
+		//気づきかけているときは、発見ゲージの分だけ棒を下から塗っていく
+		SetDrawBlendMode(DX_BLENDMODE_ALPHA, kAlertBackAlpha);
+		DrawBoxAA(x - halfWidth, barTop, x + halfWidth, barBottom, black, TRUE);
+		SetDrawBlendMode(DX_BLENDMODE_NOBLEND, 0);
+
+		const float fillTop = barBottom - barHeight * (std::min)(gauge, 1.0f);
+		DrawBoxAA(x - halfWidth, fillTop, x + halfWidth, barBottom, gaugeColor, TRUE);
+		DrawCircleAA(x, dotY, dotRadius, 16, gaugeColor, TRUE);
+	}
+
+	SetDrawBlendMode(DX_BLENDMODE_NOBLEND, 0);
 }

@@ -42,6 +42,15 @@ void Pistol::SetAmmo(int maxAmmo, int reserveAmmo)
 	reserveAmmo_ = reserveAmmo;
 }
 
+void Pistol::SetTotalAmmo(int maxAmmo, int totalAmmo)
+{
+	//ƒ}ƒKƒWƒ“‚É‹l‚ß‚ç‚ê‚é‚¾‚¯‹l‚ßAc‚è‚ğ—\”õ‚É‚·‚é
+	const int total = (std::max)(totalAmmo, 0);
+	maxAmmo_ = maxAmmo;
+	ammo_ = (std::min)(maxAmmo, total);
+	reserveAmmo_ = total - ammo_;
+}
+
 void Pistol::AddReserveAmmo(int ammo)
 {
 	//’e‚Ì’Ç‰Á

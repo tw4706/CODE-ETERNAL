@@ -4,6 +4,7 @@
 #include"GameTime.h"
 #include"Collider/SphereCollider.h"
 #include"EffectManager.h"
+#include"SoundManager.h"
 #include<memory>
 
 namespace
@@ -114,6 +115,7 @@ void ItemBase::OnCollision(Collidable& other, Collider& myCollider, Collider& ot
 
 	//拾ったときの光るエフェクトを出す
 	EffectManager::GetInstance().Play(EffectManager::EffectType::ItemPickup, pos_);
+	SoundManager::GetInstance().PlaySe(SoundManager::SeType::ItemGet);
 
 	//オブジェクトの消滅
 	Death();

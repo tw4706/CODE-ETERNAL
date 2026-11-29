@@ -168,6 +168,12 @@ public:
 	virtual bool IsBoss()const { return false; }
 
 	/// <summary>
+	/// 頭の上に、気づきかけている度合いと見つけた瞬間の「！」を画面に描く
+	/// HUDと同じく、3Dの描画が終わってから呼ぶ
+	/// </summary>
+	void DrawAlertMarker() const;
+
+	/// <summary>
 	/// 走り出しが伝わっているかどうか
 	/// </summary>
 	/// <returns></returns>
@@ -553,6 +559,12 @@ protected:
 
 	//プレイヤーに気づかないかどうか
 	bool isDormant_ = false;
+
+	//見つけた瞬間の「！」を出している残りの時間
+	float alertMarkerTimer_ = 0.0f;
+
+	//前のフレームで発見済みだったか(見つけた瞬間を知るのに使う)
+	bool wasAlertForMarker_ = false;
 
 	//デバッグ用：プレイヤーに気づかず待機するかどうか
 	bool isDebugIdle_ = false;

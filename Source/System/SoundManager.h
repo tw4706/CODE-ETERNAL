@@ -14,8 +14,12 @@ public:
 		Title,			//タイトル
 		StageSelect,	//ステージセレクト
 		Game,			//ゲーム
+		GameAlert,		//ゾンビに気付かれている
+		ScoreAttack,	//スコアアタック
 		Boss,			//ボス
 		Result,			//リザルト
+		GameOver,		//ゲームオーバーのジングル
+		GameClear,		//ステージクリアのジングル
 	};
 
 	/// <summary>
@@ -45,6 +49,25 @@ public:
 		ResultCount,		//リザルトの数字のカウントアップ
 		ResultRank,			//リザルトのランクの叩きつけ
 		NewRecord,			//最高記録の更新
+		TitleDecide,		//タイトルでボタンを押した
+		YariCharge,			//槍ゾンビの溜め
+		ZombieBite,			//ゾンビの噛みつき
+		EnemyDeath,			//ザコの死亡
+		BossDeathVoice,		//ボスの断末魔
+		BossDeathDown,		//ボスが倒れ切った
+		ZombieScream,		//ゾンビが見つけて叫ぶ
+		YariThrust,			//槍ゾンビの突き
+		BossScream,			//ボスの咆哮
+		ItemGet,			//アイテム取得
+		GameStart,			//MISSION START
+		PlayerWalk,			//プレイヤーの歩く足音(ループ)
+		PlayerRun,			//プレイヤーの走る足音(ループ)
+		EnemyPrevAttack,	//敵の攻撃の予兆
+		BossDown,			//ボスのダウン
+		PlayerFallGround,	//投げられて地面に当たる
+		FinishStrike,		//フィニッシュの連続斬り
+		FinishAttack,		//フィニッシュの最後の一撃
+		TimeAlert,			//残り時間の警告
 	};
 
 	/// <summary>
@@ -80,6 +103,23 @@ public:
 	void PlayBgm(BgmType type);
 
 	/// <summary>
+	/// 2曲を同時にループで流す。SetBgmSubActiveで音量を入れ替える
+	/// </summary>
+	/// <param name="type">ふだん聞こえる曲</param>
+	/// <param name="subType">入れ替えて聞かせる曲</param>
+	void PlayBgm(BgmType type, BgmType subType);
+
+	/// <summary>
+	/// 2曲のうち、入れ替えた曲を聞かせるかどうか
+	/// </summary>
+	void SetBgmSubActive(bool isActive) { isSubBgmActive_ = isActive; }
+
+	/// <summary>
+	/// BGMを止めてジングルを1回だけ鳴らす
+	/// </summary>
+	void PlayJingle(BgmType type);
+
+	/// <summary>
 	/// BGMの停止
 	/// </summary>
 	void StopBgm();
@@ -90,6 +130,13 @@ public:
 	void PlaySe(SeType type);
 
 	/// <summary>
+	/// SEをループで再生し、ハンドルを返す
+	/// </summary>
+	/// <param name="type">SEの種類</param>
+	/// <returns>止めるときに使うハンドル。鳴らせなければ-1</returns>
+	int PlaySeLoop(SeType type);
+
+	/// <summary>
 	/// プレイヤーの声の再生
 	/// </summary>
 	void PlayVoice(VoiceType type);
@@ -98,6 +145,12 @@ public:
 	/// 種類を指定したSEの停止
 	/// </summary>
 	void StopSe(SeType type);
+
+	/// <summary>
+	/// 鳴らしたハンドルを指定したSEの停止
+	/// </summary>
+	/// <param name="handle">PlaySe3Dが返したハンドル</param>
+	void StopSeHandle(int handle);
 
 	/// <summary>
 	/// すべてのSEの停止
@@ -243,9 +296,19 @@ private:
 	void LoadVoices();
 
 	/// <summary>
+	/// BGMを頼む。同じ組み合わせなら続け、違えばフェードアウトしてから切り替える
+	/// </summary>
+	void RequestBgm(BgmType type, bool hasSub, BgmType subType);
+
+	/// <summary>
 	/// BGMの再生を始める
 	/// </summary>
-	void StartBgm(BgmType type);
+	void StartBgm(BgmType type, bool hasSub, BgmType subType);
+
+	/// <summary>
+	/// 鳴っているBGMの音を止める
+	/// </summary>
+	void StopBgmSound();
 
 	/// <summary>
 	/// 再生中のBGMに音量を反映
@@ -264,9 +327,22 @@ private:
 	BgmType currentBgm_ = BgmType::Title;
 	bool isBgmPlaying_ = false;
 
+	//鳴らしているジングル
+	int jingleHandle_ = -1;
+
+	//同時に流している2曲目
+	BgmType subBgm_ = BgmType::Title;
+	bool hasSubBgm_ = false;
+
+	//2曲目を聞かせるかどうかと、今の2曲目の割合(0から1)
+	bool isSubBgmActive_ = false;
+	float subBgmRate_ = 0.0f;
+
 	//フェードアウトのあとに再生するBGM
 	BgmType nextBgm_ = BgmType::Title;
 	bool hasNextBgm_ = false;
+	BgmType nextSubBgm_ = BgmType::Title;
+	bool nextHasSubBgm_ = false;
 
 	//BGMのフェード
 	FadeState fadeState_ = FadeState::None;

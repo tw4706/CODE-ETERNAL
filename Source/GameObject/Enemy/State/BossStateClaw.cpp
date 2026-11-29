@@ -3,6 +3,7 @@
 #include "Enemy/Oppressor.h"
 #include "GameTime.h"
 #include "EffectManager.h"
+#include "SoundManager.h"
 
 namespace
 {
@@ -123,10 +124,11 @@ void BossStateClaw::ChangePhase(Phase nextPhase)
 		pEnemy->ChangeAnimation(Animation::AnimationState::ClawAttack);
 		pEnemy->StartAttack();
 		EffectManager::GetInstance().Play(EffectManager::EffectType::AttackWarning, pEnemy->GetHeadPos());
+		SoundManager::GetInstance().PlaySe3D(SoundManager::SeType::EnemyPrevAttack, pEnemy->GetHeadPos());
 	}
 	else if (nextPhase == Phase::Lift)
 	{
-		//’Í‚ñ‚¾‚çUŒ‚”»’è‚ÍÁ‚·(UŒ‚’†‚ÌƒƒbƒN‚Í“Š‚°I‚í‚é‚Ü‚Å‘±‚¯‚é)
+		//’Í‚ñ‚¾‚çUŒ‚”»’è‚ÍÁ‚·
 		pEnemy->EndAttack();
 		pEnemy->ChangeAnimation(Animation::AnimationState::BossGrabLift);
 	}

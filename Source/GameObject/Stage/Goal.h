@@ -1,5 +1,6 @@
 #pragma once
 #include "Vector3.h"
+#include "FontHandle.h"
 #include <memory>
 #include <vector>
 
@@ -34,9 +35,21 @@ public:
 	bool IsEnabled() const { return isEnabled_; }
 
 	/// <summary>
+	/// ゴールの位置
+	/// </summary>
+	const Vector3& GetPos() const { return pos_; }
+
+	/// <summary>
 	/// ゴールの目印を描く
 	/// </summary>
 	void Draw() const;
+
+	/// <summary>
+	/// ゴールの方向を示す目印を画面に描く(壁越しでも見える。画面の外にあるときは画面の端に寄せて矢印で示す)
+	/// HUDと同じく、3Dの描画が終わってから呼ぶ
+	/// </summary>
+	/// <param name="playerPos">プレイヤーの位置(近づいたら目印を消すのに使う)</param>
+	void DrawMarker(const Vector3& playerPos) const;
 
 private:
 	//ゴールのあるステージかどうか
@@ -50,4 +63,7 @@ private:
 
 	//ゴールを守る敵
 	std::vector<std::weak_ptr<EnemyBase>> guards_;
+
+	//目印の距離の文字のフォント
+	FontHandle markerFont_;
 };

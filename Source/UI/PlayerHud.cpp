@@ -29,8 +29,8 @@ namespace
 	//残弾の濃さが変わる速さ(1秒あたり)
 	constexpr float kAmmoFadeSpeed = 800.0f;
 
-	//変装の残り回数の濃さ
-	constexpr int kDisguiseCountAlpha = 160;
+	//変装が使えるとき・クールタイム中の文字の濃さ
+	constexpr int kDisguiseIdleAlpha = 160;
 
 	//文字とゲージの間隔
 	constexpr int kTextSpace = 4;
@@ -494,11 +494,24 @@ void PlayerHud::DrawDisguise(const Player& player, int bottomY) const
 		return;
 	}
 
-	//変装していないときは残り回数
-	const int count = disguise.GetDisguiseCount();
-	const unsigned int color = count > 0 ? kHudTextColor : kDisabledColor;
-	SetDrawBlendMode(DX_BLENDMODE_ALPHA, kDisguiseCountAlpha);
-	DrawFormatStringToHandle(kMargin, bottomY - kSmallFontSize, color, smallFontHandle_.Get(), L"変装 残り%d回", count);
+	const int gaugeTop = bottomY - kDisguiseGaugeHeight;
+	const int textY = gaugeTop - kTextSpace - kSmallFontSize;
+	SetDrawBlendMode(DX_BLENDMODE_ALPHA, kDisguiseIdleAlpha);
+
+	//クールタイム中は、また使えるようになるまでをゲージがたまっていく形で出す
+	if (disguise.IsCoolingDown())
+	{
+		const float cooldownTime = disguise.GetCooldownTime();
+		const float rate = cooldownTime > 0.0f ? 1.0f - disguise.GetCooldownTimer() / cooldownTime : 1.0f;
+		DrawGauge(kMargin, gaugeTop, kDisguiseGaugeWidth, kDisguiseGaugeHeight, rate, kDisabledColor);
+		DrawFormatStringToHandle(kMargin, textY, kDisabledColor, smallFontHandle_.Get(), L"変装 準備中 %d秒", static_cast<int>(std::ceil(disguise.GetCooldownTimer())));
+	}
+	//使えるときはゲージを満タンにして知らせる
+	else
+	{
+		DrawGauge(kMargin, gaugeTop, kDisguiseGaugeWidth, kDisguiseGaugeHeight, 1.0f, kDisguiseColor);
+		DrawStringToHandle(kMargin, textY, L"変装 使用可能", kHudTextColor, smallFontHandle_.Get());
+	}
 	SetDrawBlendMode(DX_BLENDMODE_NOBLEND, 0);
 }
 

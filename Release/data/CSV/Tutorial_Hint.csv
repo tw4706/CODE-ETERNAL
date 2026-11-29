@@ -4,4 +4,4 @@ MinX,MinY,MaxX,MaxY,Button,Action,Note,Clear
 #Clear:出し終わりにする条件(Leave=範囲から出る Disguise=変装する Kill=範囲の敵を全滅。クリアしたら二度と出ない),,,,,,,
 14,1,18,7,LB,パリィ,突きに合わせてはじく,Kill
 14,8,18,14,RT/LT+RT,攻撃/撃つ,ひるんだ敵にはAで蹴り,Kill
-4,10,8,14,Y,変装,10秒・1回きり,Disguise
+4,10,8,14,Y,変装,10秒・30秒後に再使用可,Disguise

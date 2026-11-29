@@ -1,5 +1,6 @@
 #include "TimeLimit.h"
 #include "Game.h"
+#include "SoundManager.h"
 #include <DxLib.h>
 #include <algorithm>
 #include <cmath>
@@ -49,7 +50,14 @@ void TimeLimit::Init(float limitTime)
 
 void TimeLimit::Update(float deltaTime)
 {
+	const float prevTime = remainTime_;
 	remainTime_ = (std::max)(remainTime_ - deltaTime, 0.0f);
+
+	//Ô‚­‚È‚é•b”‚ðØ‚Á‚½uŠÔ‚É–Â‚ç‚·
+	if (prevTime > kWarningTime && remainTime_ <= kWarningTime)
+	{
+		SoundManager::GetInstance().PlaySe(SoundManager::SeType::TimeAlert);
+	}
 	bonusTimer_ = (std::max)(bonusTimer_ - deltaTime, 0.0f);
 }
 

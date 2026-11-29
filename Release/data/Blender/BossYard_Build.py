@@ -1,5 +1,6 @@
 # ボス戦のステージ(物流倉庫の外のトラックヤード)を組み立てて、BossYard.blend と FBX を書き出すスクリプト
 # 使い方: blender -b --python data/Blender/BossYard_Build.py
+# 木箱とドラム缶は Props/ の配布モデル(Box.fbx, Barrel.fbx)を置く
 #
 # マス座標は他のステージと同じ(1マス=2m、xは東、yは南に増える。マス(x,y)の左上の角はBlenderの(2x, -2y))
 # 20×16マスで外周1マスは壁。歩けないマス・投げ物の車の位置は、前のボスステージ(街の広場)と同じにしてある
@@ -11,10 +12,17 @@ import math
 import os
 import random
 import shutil
+import sys
+
+import mathutils
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import DxExport  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DATA = os.path.dirname(HERE)
 TEXTURES = os.path.join(HERE, "Textures")
+PROPS = os.path.join(HERE, "Props")
 FBX_DIR = os.path.join(DATA, "FBX")
 FBM_DIR = os.path.join(FBX_DIR, "BossYard_Draw.fbm")
 
@@ -65,7 +73,12 @@ TEXTURE_FILES = {
     "M_Container_Green": "M_Container_Green_col.jpg", "M_Crate": "M_Crate_col.jpg",
     "M_Crate_Dark": "M_Crate_Dark_col.jpg", "M_Barrel": "M_Barrel_col.jpg",
     "M_Cardboard": "M_Cardboard_col.jpg", "M_Tarp": "M_Tarp_col.jpg", "M_Wood_Dark": "M_Wood_Dark_col.jpg",
+    "M_WoodBox": "M_WoodBox_col.jpg", "M_Drum": "M_Drum_col.jpg",
 }
+
+# 配布モデルを置く物(Props/の中のFBX、色のテクスチャ)。main()で読み込む
+PROP_FILES = {"M_WoodBox": "Box.fbx", "M_Drum": "Barrel.fbx"}
+PROP_FACES = {}
 FLAT_COLORS = {
     "M_PaintYellow": (0.75, 0.6, 0.1, 1.0), "M_PaintWhite": (0.7, 0.7, 0.68, 1.0),
     "M_Rubber": (0.05, 0.05, 0.05, 1.0), "M_Lamp": (1.0, 0.92, 0.7, 1.0),
@@ -116,6 +129,25 @@ class Builder:
         self.name = name
         self.verts = []
         self.faces = []          # (頂点番号のタプル, マテリアル名)
+        self.face_uvs = {}       # 面の番号 -> UVのリスト(配布モデルの面だけ。他は箱で投影する)
+
+    def model(self, mat, pos, height, rot_z=0.0, lying=False):
+        """配布モデルを置く。pos=底面の中心、height=高さ(寝かせるときは長さ)に合わせて大きさを変える
+        lying=Trueならx方向に寝かせる"""
+        faces = PROP_FACES[mat]
+        size = DxExport.prop_size(faces)
+        scale = height / size[2]
+        m = mathutils.Matrix.Translation(pos) @ mathutils.Matrix.Rotation(rot_z, 4, "Z")
+        if lying:
+            #真ん中を原点にしてからY軸で90度回し、半径ぶん持ち上げる
+            m = m @ mathutils.Matrix.Translation((0, 0, size[0] * 0.5 * scale)) \
+                @ mathutils.Matrix.Rotation(math.pi / 2, 4, "Y") @ mathutils.Matrix.Translation((0, 0, -height / 2))
+        m = m @ mathutils.Matrix.Scale(scale, 4)
+        for co, uvs in faces:
+            base = len(self.verts)
+            self.verts += [tuple(m @ p) for p in co]
+            self.face_uvs[len(self.faces)] = uvs
+            self.faces.append((tuple(range(base, base + len(co))), mat))
 
     def quad(self, a, b, c, d, mat):
         base = len(self.verts)
@@ -175,7 +207,11 @@ class Builder:
 
         #テクスチャは面の向きに合わせて箱で投影する
         uv = mesh.uv_layers.new(name="UVMap")
-        for poly, (_, m) in zip(mesh.polygons, self.faces):
+        for i, (poly, (_, m)) in enumerate(zip(mesh.polygons, self.faces)):
+            if i in self.face_uvs:
+                for li, face_uv in zip(poly.loop_indices, self.face_uvs[i]):
+                    uv.data[li].uv = face_uv
+                continue
             n = poly.normal
             tile = TILE.get(m, 1.0)
             for li in poly.loop_indices:
@@ -488,9 +524,10 @@ def build_props(b):
                     continue
                 s = 0.78
                 z = 0.15 + layer * 0.8
-                mat = "M_Crate" if random.random() < 0.6 else "M_Crate_Dark"
+                #乱数の使い方は前のままにして、他の物の配置を変えない(色の違いは向きの違いにする)
+                turn = 0.0 if random.random() < 0.6 else math.pi / 2
                 jitter = random.uniform(-0.03, 0.03)
-                b.box(bx + ox + jitter, by + oy, z, bx + ox + s + jitter, by + oy - s, z + 0.78, mat)
+                b.model("M_WoodBox", (bx + ox + s / 2 + jitter, by + oy - s / 2, z), s, rot_z=turn)
 
     # ドラム缶
     def drums(x, y, count, max_layers):
@@ -499,7 +536,7 @@ def build_props(b):
         for i in range(count):
             ox, oy = spots[i % len(spots)]
             cx, cy = bx + ox + random.uniform(-0.05, 0.05), by + oy + random.uniform(-0.05, 0.05)
-            b.prism(cx, cy, 0.0, 0.9, 0.3, "M_Barrel", sides=10, cap_mat="M_Iron")
+            b.model("M_Drum", (cx, cy, 0.0), 0.9, rot_z=i * 1.3)
 
     for (x, y) in DRUM_PILE_CELLS:
         bx, by = cell_x(x), cell_y(y)
@@ -513,7 +550,7 @@ def build_props(b):
         drums(x, y, 4, 1)
         # 倒れたドラム缶
         bx, by = cell_x(x), cell_y(y)
-        b.lying_prism(bx + 1.0, by - 1.7, 0.3, 0.9, 0.3, "M_Barrel")
+        b.model("M_Drum", (bx + 1.0, by - 1.7, 0.0), 0.9, lying=True)
 
     # ゴミ収集コンテナ
     for (x, y) in DUMPSTER_CELLS:
@@ -578,6 +615,8 @@ def export(coll, path, with_textures):
 
 def main():
     bpy.ops.wm.read_factory_settings(use_empty=True)
+    for mat, file in PROP_FILES.items():
+        PROP_FACES[mat] = DxExport.load_prop(os.path.join(PROPS, file), os.path.join(TEXTURES, TEXTURE_FILES[mat]))
     copy_textures()
 
     scene = bpy.context.scene
@@ -592,6 +631,8 @@ def main():
     bpy.ops.wm.save_as_mainfile(filepath=os.path.join(HERE, "BossYard.blend"))
     export(col_coll, os.path.join(FBX_DIR, "BossYard_Col.fbx"), False)
     export(draw_coll, os.path.join(FBX_DIR, "BossYard_Draw.fbx"), True)
+    # 配っているDxLibはFBXを読めないので、MV1への変換用に.xも書き出す
+    DxExport.write_x(list(draw_coll.objects), os.path.join(FBX_DIR, "BossYard_Draw.x"), "BossYard_Draw.fbm")
 
 
 main()

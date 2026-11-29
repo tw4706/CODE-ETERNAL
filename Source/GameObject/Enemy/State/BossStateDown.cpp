@@ -3,14 +3,19 @@
 #include "Enemy/Oppressor.h"
 #include "GameTime.h"
 #include "EffectManager.h"
+#include "SoundManager.h"
+#include <DxLib.h>
 
 namespace
 {
 	//ダウン時間
 	constexpr float kDownTime = 4.0f;
 
-	//星を出す頭からの高さ
-	constexpr float kStunEffectHeight = 40.0f;
+	//ダウン中に傷から血を噴き出す間隔
+	constexpr float kDownBloodInterval = 0.7f;
+
+	//血の向きをばらつかせる
+	constexpr int kRandomYawDiv = 360;
 }
 
 BossStateDown::BossStateDown(std::weak_ptr<EnemyBase> pEnemy) :
@@ -28,7 +33,12 @@ void BossStateDown::Enter()
 	//動きを停止
 	pEnemy->StopMove();
 
-	stunEffect_ = EffectManager::GetInstance().Play(EffectManager::EffectType::BossStun, pEnemy->GetHeadPos() + Vector3(0.0f, kStunEffectHeight, 0.0f));
+	//巨体が倒れ込んだ土煙
+	EffectManager::GetInstance().Play(EffectManager::EffectType::BossLandDust, pEnemy->GetPos());
+	SoundManager::GetInstance().PlaySe3D(SoundManager::SeType::BossDown, pEnemy->GetPos());
+
+	//倒れた直後から傷の血を噴き出す
+	bloodTimer_ = 0.0f;
 }
 
 void BossStateDown::Update()
@@ -39,8 +49,14 @@ void BossStateDown::Update()
 
 	const float deltaTime = GameTime::GetDeltaTime();
 
-	//星を頭に合わせる
-	EffectManager::GetInstance().SetPos(stunEffect_, pEnemy->GetHeadPos() + Vector3(0.0f, kStunEffectHeight, 0.0f));
+	//ダウン中は、一定の間隔で首の傷から血を噴き出す
+	bloodTimer_ -= deltaTime;
+	if (bloodTimer_ <= 0.0f)
+	{
+		const float randomYaw = static_cast<float>(GetRand(kRandomYawDiv)) / kRandomYawDiv * DX_TWO_PI_F;
+		EffectManager::GetInstance().Play(EffectManager::EffectType::BossDownBlood, pEnemy->GetNeckPos(), Vector3(0.0f, randomYaw, 0.0f));
+		bloodTimer_ = kDownBloodInterval;
+	}
 
 	//フィニッシュ攻撃のアプローチの際は何もしない
 	if (pEnemy->IsFinishApproach())return;
@@ -57,12 +73,9 @@ void BossStateDown::Update()
 
 void BossStateDown::Exit()
 {
-	EffectManager::GetInstance().Stop(stunEffect_);
-	stunEffect_ = -1;
-
 	auto pEnemy = std::dynamic_pointer_cast<Oppressor>(pEnemy_.lock());
 	if (!pEnemy) return;
 
-	//一応終了を通知
+	//ダウン終了
 	pEnemy->OnBossDownEnd();
 }

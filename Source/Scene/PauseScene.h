@@ -14,7 +14,8 @@ class PauseScene :public Scene
 {
 public:
 	/// <param name="stage">遊んでいるステージ(リトライで使う)</param>
-	PauseScene(SceneManager& sceneManager, const StageInfo& stage);
+	/// <param name="carryAmmo">ステージに入ったときに持ち越していた弾の合計(リトライで使う。-1なら持ち越さない)</param>
+	PauseScene(SceneManager& sceneManager, const StageInfo& stage, int carryAmmo = -1);
 	~PauseScene();
 
 	void Init()override;
@@ -87,6 +88,9 @@ private:
 
 	//遊んでいるステージ
 	StageInfo stage_;
+
+	//ステージに入ったときに持ち越していた弾の合計(リトライで使う)
+	int carryAmmo_ = -1;
 
 	//開いている画面
 	Page page_ = Page::Main;

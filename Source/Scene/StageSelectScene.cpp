@@ -294,6 +294,9 @@ void StageSelectScene::Init()
 	}
 	SetCursor(startCursor);
 	connectFrame_ = -1;
+
+	SoundManager::GetInstance().PlayBgm(SoundManager::BgmType::StageSelect);
+
 	fade_.StartFadeIn();
 }
 

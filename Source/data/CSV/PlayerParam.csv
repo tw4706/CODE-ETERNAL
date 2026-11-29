@@ -36,7 +36,7 @@ KickHitStartFrame,9,蹴りの攻撃判定が出始めるフレーム(足が前に来るところ)
 KickHitEndFrame,15,蹴りの攻撃判定が消えるフレーム
 #変装,,
 DisguiseTime,10,変装の効果時間
-DisguiseCount,1,変装できる回数
+DisguiseCooldown,30,変装が解けてから、また使えるようになるまでの時間(秒)
 ZombieHitStartFrame,20,変装中の攻撃の判定が出始めるフレーム
 ZombieHitEndFrame,40,変装中の攻撃の判定が消えるフレーム
 #当たり判定,,

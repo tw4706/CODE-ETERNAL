@@ -112,6 +112,7 @@ Player::~Player()
 {
 	//再生中のレーザーサイトを止める
 	StopLaserSight();
+	StopFootstep();
 }
 
 void Player::Init()
@@ -146,7 +147,7 @@ void Player::Init()
 	//変装の初期化
 	pDisguise_ = std::make_unique<Disguise>();
 	pDisguise_->Init();
-	pDisguise_->SetParam(param_.disguiseTime, param_.disguiseCount);
+	pDisguise_->SetParam(param_.disguiseTime, param_.disguiseCooldown);
 
 	//アニメーションの初期化
 	animation_.Init(model_.GetHandle());
@@ -156,6 +157,7 @@ void Player::Init()
 	animation_.RegisterAnimName(Animation::Animation::AnimationState::Run, L"Player|Run");
 	animation_.RegisterAnimName(Animation::Animation::AnimationState::KickApproach, L"Player|Kick_Approach");
 	animation_.RegisterAnimName(Animation::Animation::AnimationState::Idle, L"Player|Idle");
+	animation_.RegisterAnimName(Animation::Animation::AnimationState::Standing, L"Player|Standing");
 	animation_.RegisterAnimName(Animation::Animation::AnimationState::KnifeAttack1, L"Player|KnifeAttack1");
 	animation_.RegisterAnimName(Animation::Animation::AnimationState::KnifeAttack2, L"Player|KnifeAttack2");
 	animation_.RegisterAnimName(Animation::Animation::AnimationState::Attack, L"Player|Attack");
@@ -391,6 +393,35 @@ void Player::EmitNoise(float radius, NoiseBoard::NoiseType type)
 	pNoiseBoard_->Emit({ GetPos(), radius, type });
 }
 
+void Player::UpdateFootstep()
+{
+	Footstep next = Footstep::None;
+	if (std::dynamic_pointer_cast<PlayerStateWalk>(pCurrentState_) || std::dynamic_pointer_cast<PlayerStateZombieWalk>(pCurrentState_))
+	{
+		next = Footstep::Walk;
+	}
+	else if (std::dynamic_pointer_cast<PlayerStateRun>(pCurrentState_) || std::dynamic_pointer_cast<PlayerStateZombieRun>(pCurrentState_))
+	{
+		next = Footstep::Run;
+	}
+
+	if (next == footstep_) return;
+
+	StopFootstep();
+	footstep_ = next;
+	if (next == Footstep::None) return;
+
+	const auto type = (next == Footstep::Walk) ? SoundManager::SeType::PlayerWalk : SoundManager::SeType::PlayerRun;
+	footstepHandle_ = SoundManager::GetInstance().PlaySeLoop(type);
+}
+
+void Player::StopFootstep()
+{
+	SoundManager::GetInstance().StopSeHandle(footstepHandle_);
+	footstepHandle_ = -1;
+	footstep_ = Footstep::None;
+}
+
 void Player::OnAttackHit(Character& target)
 {
 	//蹴りとナイフでダメージを変える
@@ -398,6 +429,7 @@ void Player::OnAttackHit(Character& target)
 	{
 		pEnemy->SetHitType(isKicking_ ? EnemyBase::HitType::Kick : EnemyBase::HitType::Knife);
 	}
+
 	target.OnDamage(isKicking_ ? param_.kickDamage : param_.knifeDamage);
 
 	//ナイフが当たったら、敵の胸のあたりにプレイヤーから敵への向きで血を出す
@@ -830,6 +862,16 @@ void Player::Shoot()
 void Player::AddReserveAmmo(int ammo)
 {
 	pPistol_->AddReserveAmmo(ammo);
+}
+
+int Player::GetTotalAmmo() const
+{
+	return pPistol_->GetAmmo() + pPistol_->GetReserveAmmo();
+}
+
+void Player::SetTotalAmmo(int totalAmmo)
+{
+	pPistol_->SetTotalAmmo(param_.maxAmmo, totalAmmo);
 }
 
 Vector3 Player::GetCameraTarget() const

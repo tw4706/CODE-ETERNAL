@@ -47,6 +47,11 @@ public:
 	void PlayEvent(const std::string& trigger);
 
 	/// <summary>
+	/// 今のセリフを送る。文字送りの途中なら全文を出し、出し終わっていれば声を止めて次のセリフへ進む
+	/// </summary>
+	void Skip();
+
+	/// <summary>
 	/// 範囲のきっかけと字幕の更新
 	/// </summary>
 	void Update(const Vector3& playerPos, float deltaTime);

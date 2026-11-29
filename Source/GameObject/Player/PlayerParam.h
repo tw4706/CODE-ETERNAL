@@ -47,7 +47,7 @@ struct PlayerParam
 
 	//変装
 	float disguiseTime = 10.0f;			//変装の効果時間
-	int disguiseCount = 5;				//変装できる回数
+	float disguiseCooldown = 30.0f;		//変装が解けてから、また使えるようになるまでの時間
 	float zombieHitStartFrame = 20.0f;	//変装中の攻撃の判定が出始めるフレーム
 	float zombieHitEndFrame = 40.0f;	//変装中の攻撃の判定が消えるフレーム
 

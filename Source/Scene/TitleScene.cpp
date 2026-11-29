@@ -23,8 +23,8 @@
 
 namespace
 {
-	//タイトル名
-	const wchar_t* kTitleLogo = L"CODE:ETERNAL";
+	//タイトルロゴの画像
+	const wchar_t* const kLogoPath = L"data/UI/titleLogo.png";
 
 	//クレジットのCSV
 	const wchar_t* const kCreditPath = L"data/CSV/Credit.csv";
@@ -66,16 +66,14 @@ namespace
 	const std::vector<ButtonIcon::GuideItem> kGuideItems = { { L"UD", L"選択" }, { L"A", L"決定" }, { L"B", L"戻る" } };
 
 	//フォント
-	constexpr int kLogoFontSize = 96;
-	constexpr int kLogoMaxWidth = 1040;
-	constexpr int kLogoFontThick = 6;
 	constexpr int kSubFontSize = 22;
 	constexpr int kMenuFontSize = 30;
 	constexpr int kGuideFontSize = 18;
 	constexpr int kFontThick = 3;
 
 	//位置
-	constexpr int kLogoBottomY = 318;
+	//ロゴの画像の中心の高さ
+	constexpr int kLogoCenterY = 262;
 	constexpr int kLineY = 330;
 	constexpr int kLineHalfWidth = 300;
 	constexpr int kPressY = 520;
@@ -113,10 +111,7 @@ namespace
 	//ブレたときの赤い残像のずれ
 	constexpr int kGhostOffsetX = 4;
 	constexpr int kGhostAlpha = 140;
-
-	//ロゴの後ろの赤いにじみ
-	constexpr int kGlowOffset = 3;
-	constexpr int kGlowAlpha = 40;
+	constexpr int kGhostBrightR = 200;
 
 	//切れかけの電灯のようなロゴのちらつき
 	constexpr int kLogoFlickerChance = 200;
@@ -128,7 +123,6 @@ namespace
 	const unsigned int kAccentColor = GetColor(150, 10, 10);
 	const unsigned int kLogoColor = GetColor(215, 210, 200);
 	const unsigned int kDimColor = GetColor(215, 210, 200);
-	const unsigned int kGlowColor = GetColor(120, 0, 0);
 
 	//----- 背景の監視カメラ -----
 
@@ -179,6 +173,9 @@ namespace
 	//文字を読みやすくするために映像を暗くする濃さ
 	constexpr int kViewDarkAlpha = 110;
 
+	//ステージを描く画面の深度の精度(ビット数)
+	constexpr int kViewDepthBit = 24;
+
 	//切り替えの砂嵐
 	constexpr int kCutFrame = 12;
 	constexpr int kCutLineNum = 60;
@@ -187,15 +184,6 @@ namespace
 
 	//操作説明のボタンの文字の大きさ
 	constexpr int kHudFontSize = 20;
-
-	/// <summary>
-	/// 中央寄せの左端
-	/// </summary>
-	int CenterX(const wchar_t* text, int font)
-	{
-		const int width = GetDrawStringWidthToHandle(text, static_cast<int>(wcslen(text)), font);
-		return (Game::kScreenWidth - width) / 2;
-	}
 }
 
 TitleScene::TitleScene(SceneManager& sceneManager) :
@@ -210,6 +198,10 @@ TitleScene::~TitleScene()
 	{
 		DeleteGraph(viewScreen_);
 	}
+	if (logoHandle_ != -1)
+	{
+		DeleteGraph(logoHandle_);
+	}
 
 	ResetFog();
 }
@@ -221,12 +213,18 @@ void TitleScene::Init()
 	//見た目の準備
 	CreateFonts();
 	cursorBar_.Init();
+	if (logoHandle_ == -1)
+	{
+		logoHandle_ = LoadGraph(kLogoPath);
+	}
 
 	//クレジット
 	LoadCredits();
 
 	//背景のステージ
 	InitStageView();
+
+	SoundManager::GetInstance().PlayBgm(SoundManager::BgmType::Title);
 
 	//真っ暗からフェードインする
 	fade_.StartFadeIn();
@@ -318,6 +316,7 @@ void TitleScene::PressUpdate()
 	//ボタンをどれか押したら次の状態に移る
 	if (Input::GetInstance().IsAnyTriggered())
 	{
+		SoundManager::GetInstance().PlaySe(SoundManager::SeType::TitleDecide);
 		state_ = TitleState::Menu;
 		update_ = &TitleScene::MenuUpdate;
 	}
@@ -483,18 +482,6 @@ void TitleScene::DrawCredit() const
 
 void TitleScene::CreateFonts()
 {
-	//ロゴは横幅に収まらなければ小さく作り直す
-	int logoSize = kLogoFontSize;
-	logoFont_.Create(logoSize, kLogoFontThick, GameFont::kLatin);
-	const int logoWidth = TextUtil::GetWidth(kTitleLogo, logoFont_.Get());
-	if (logoWidth > kLogoMaxWidth)
-	{
-		logoSize = logoSize * kLogoMaxWidth / logoWidth;
-		logoFont_.Delete();
-		logoFont_.Create(logoSize, kLogoFontThick, GameFont::kLatin);
-	}
-	logoY_ = kLogoBottomY - logoSize;
-
 	subFont_.Create(kSubFontSize, kFontThick, GameFont::kLatin);
 	menuFont_.Create(kMenuFontSize, kFontThick, GameFont::kLatin);
 	hudFont_.Create(kHudFontSize, kFontThick, GameFont::kLatin);
@@ -550,9 +537,8 @@ void TitleScene::DrawLogo() const
 		alpha = (std::min)(alpha, kLogoFlickerAlpha);
 	}
 
-	const int font = logoFont_.Get();
-	int x = CenterX(kTitleLogo, font);
-	int y = logoY_;
+	int x = Game::kScreenWidth / 2;
+	int y = kLogoCenterY;
 	const bool isShaking = shakeFrame_ > 0;
 	if (isShaking)
 	{
@@ -560,22 +546,17 @@ void TitleScene::DrawLogo() const
 		y += shakeY_;
 	}
 
-	//後ろに赤いにじみを上下左右にずらして重ねる
-	SetDrawBlendMode(DX_BLENDMODE_ADD, kGlowAlpha * alpha / 255);
-	DrawStringToHandle(x - kGlowOffset, y, kTitleLogo, kGlowColor, font);
-	DrawStringToHandle(x + kGlowOffset, y, kTitleLogo, kGlowColor, font);
-	DrawStringToHandle(x, y - kGlowOffset, kTitleLogo, kGlowColor, font);
-	DrawStringToHandle(x, y + kGlowOffset, kTitleLogo, kGlowColor, font);
-
-	//ブレ中は赤い残像を加算で重ねる
+	//ブレ中は赤くした残像を加算で重ねる
 	if (isShaking)
 	{
+		SetDrawBright(kGhostBrightR, 0, 0);
 		SetDrawBlendMode(DX_BLENDMODE_ADD, kGhostAlpha);
-		DrawStringToHandle(x + kGhostOffsetX, y, kTitleLogo, kAccentColor, font);
+		DrawRotaGraph(x + kGhostOffsetX, y, 1.0, 0.0, logoHandle_, TRUE);
+		SetDrawBright(255, 255, 255);
 	}
 
 	SetDrawBlendMode(DX_BLENDMODE_ALPHA, alpha);
-	DrawStringToHandle(x, y, kTitleLogo, kLogoColor, font);
+	DrawRotaGraph(x, y, 1.0, 0.0, logoHandle_, TRUE);
 
 	//赤い線はイントロの後半から出す
 	float subRate = 1.0f;
@@ -733,7 +714,11 @@ void TitleScene::InitStageView()
 	//ステージを描いてから色を変えるための画面
 	if (viewScreen_ == -1)
 	{
+		//遠くの床がちらついて縞に見えないように、深度の精度を上げて作る
+		const int lastDepth = GetCreateDrawValidGraphZBufferBitDepth();
+		SetCreateDrawValidGraphZBufferBitDepth(kViewDepthBit);
 		viewScreen_ = MakeScreen(Game::kScreenWidth, Game::kScreenHeight, false);
+		SetCreateDrawValidGraphZBufferBitDepth(lastDepth);
 	}
 
 	camIndex_ = 0;

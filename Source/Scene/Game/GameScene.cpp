@@ -27,6 +27,7 @@
 #include "Stage/ThrowObject.h"
 #include "Input.h"
 #include "GameTime.h"
+#include "EffectManager.h"
 #include "ScreenEffect.h"
 #include "SaveData.h"
 #include "SoundManager.h"
@@ -42,6 +43,9 @@ namespace
 {
 	//カメラ感度の倍率が1.0になる段階
 	constexpr float kBaseSensitivity = 5.0f;
+
+	//気付かれなくなってから通常のBGMに戻すまでの時間
+	constexpr float kAlertBgmHoldTime = 3.0f;
 
 	//スタート時にプレイヤーとカメラが向く角度
 	constexpr float kPlayerStartYaw = DX_PI_F;
@@ -117,12 +121,13 @@ namespace
 	}
 }
 
-GameScene::GameScene(SceneManager& sceneManager, const StageInfo& stage, bool isRetry) :
+GameScene::GameScene(SceneManager& sceneManager, const StageInfo& stage, bool isRetry, int carryAmmo) :
 	Scene(sceneManager),
 	update_(&GameScene::FadeInUpdate),
 	frameCount_(0),
 	stage_(stage),
-	isRetry_(isRetry)
+	isRetry_(isRetry),
+	carryAmmo_(carryAmmo)
 {
 	pPlayer_ = std::make_shared<Player>();
 	pStage_ = std::make_shared<Stage>();
@@ -328,6 +333,9 @@ void GameScene::Prepare()
 	pPlayer_->SetParam(playerParam);
 	pPlayer_->Init();
 
+	//前のステージから弾を持ち越すときは、持っていた弾数に置き換える
+	if (carryAmmo_ >= 0) pPlayer_->SetTotalAmmo(carryAmmo_);
+
 	//プレイヤーの物理挙動の設定
 	pPlayer_->SetPhysics(&physics_);
 
@@ -514,6 +522,11 @@ void GameScene::Update()
 
 	(this->*update_)();
 
+	//動ける間以外は足音を止める
+	if (update_ != &GameScene::NormalUpdate) pPlayer_->StopFootstep();
+
+	UpdateBgm();
+
 	//MISSION STARTは動けるようになってから進める
 	if (update_ == &GameScene::NormalUpdate && !(hasOpening_ && playerCamera_.IsReturning()))
 	{
@@ -545,6 +558,54 @@ void GameScene::Update()
 	noiseBoard_.Clear();
 }
 
+void GameScene::UpdateBgm()
+{
+	SoundManager& sound = SoundManager::GetInstance();
+
+	//終わりのジングルのあとは、リザルトが開くまで何も流さない
+	if (isEndJingle_)
+	{
+		if (scoreAttack_.IsResultOpen()) sound.PlayBgm(SoundManager::BgmType::Result);
+		return;
+	}
+
+	if (scoreAttack_.IsEnabled())
+	{
+		sound.PlayBgm(scoreAttack_.IsResultOpen() ? SoundManager::BgmType::Result : SoundManager::BgmType::ScoreAttack);
+		return;
+	}
+
+	//ボスが気付いたらボス戦にする(登場演出があるときは演出の始めから)
+	if (pBoss_ && !isBossBattle_ && pBoss_->GetBlackboard().isAlert) isBossBattle_ = true;
+	if (isBossBattle_)
+	{
+		sound.PlayBgm(SoundManager::BgmType::Boss);
+		return;
+	}
+
+	//動ける間だけ、気付いている敵がいるかを調べる
+	if (update_ == &GameScene::NormalUpdate)
+	{
+		const bool isAlert = std::any_of(enemies_.begin(), enemies_.end(), [](const auto& pEnemy)
+			{
+				return !pEnemy->IsHidden() && !pEnemy->IsDying() && pEnemy->GetBlackboard().isAlert;
+			});
+
+		if (isAlert)
+		{
+			alertBgmTimer_ = kAlertBgmHoldTime;
+		}
+		else
+		{
+			alertBgmTimer_ = (std::max)(alertBgmTimer_ - GameTime::GetDeltaTime(), 0.0f);
+		}
+	}
+
+	//2曲を流し続け、気付かれている間だけ音量を入れ替える
+	sound.SetBgmSubActive(alertBgmTimer_ > 0.0f);
+	sound.PlayBgm(SoundManager::BgmType::Game, SoundManager::BgmType::GameAlert);
+}
+
 void GameScene::Draw()
 {
 	NormalDraw();
@@ -568,12 +629,19 @@ void GameScene::NormalUpdate()
 	//ポーズ画面を上に積む
 	if (Input::GetInstance().IsTriggered("pause"))
 	{
-		sceneManager_.PushScene(std::make_shared<PauseScene>(sceneManager_, stage_));
+		pPlayer_->StopFootstep();
+		sceneManager_.PushScene(std::make_shared<PauseScene>(sceneManager_, stage_, carryAmmo_));
 		return;
 	}
 
 	//説明カードを出したら、閉じるまでゲームを止める
-	if (UpdateTutorialCard()) return;
+	if (UpdateTutorialCard())
+	{
+		pPlayer_->StopFootstep();
+		return;
+	}
+
+	pPlayer_->UpdateFootstep();
 
 	frameCount_++;
 
@@ -616,6 +684,13 @@ void GameScene::NormalUpdate()
 
 		//プレイヤーがいる範囲のヒントに切り替える
 		stageHint_.Update(pPlayer_->GetPos(), pPlayer_->GetDisguise().IsDisguising(), enemyPositions, GameTime::GetRealDeltaTime());
+
+		//決定ボタンでナビゲーターのセリフを送る
+		//蹴りと掴みの振りほどきも同じボタンなので、蹴れるときと掴まれているときはそちらを優先して送らない
+		if (Input::GetInstance().IsTriggered("next") && !pPlayer_->CanKick() && !pPlayer_->IsGrabbed())
+		{
+			navigator_.Skip();
+		}
 
 		//ナビゲーターの通信
 		navigator_.Update(pPlayer_->GetPos(), GameTime::GetRealDeltaTime());
@@ -737,7 +812,7 @@ void GameScene::ResultUpdate()
 	//リトライを選択した場合は再度ゲームシーンへ
 	if (next == Result::Choice::Retry)
 	{
-		nextScene_ = std::make_shared<GameScene>(sceneManager_,stage_,true);
+		nextScene_ = std::make_shared<GameScene>(sceneManager_, stage_, true, carryAmmo_);
 	}
 	else
 	{
@@ -900,6 +975,9 @@ void GameScene::CheckGameEnd()
 			return;
 		}
 
+		//ゴールに着いた光
+		EffectManager::GetInstance().Play(EffectManager::EffectType::GoalReach, goal_.GetPos());
+
 		//次のステージがあるときはクリアにせず、フェードして切り替える
 		if (!stage_.nextStageId.empty())
 		{
@@ -921,6 +999,7 @@ void GameScene::StartBossIntro()
 
 	//プレイヤーを止めて登場演出へ
 	StopPlayerMove();
+	isBossBattle_ = true;
 	introEvent_.Init(pBoss_, playerCamera_, intro, pPlayer_->GetPos(), pStage_->CellToWorld(intro.land.x, intro.land.y));
 	update_ = &GameScene::IntroUpdate;
 }
@@ -941,6 +1020,10 @@ void GameScene::StartEnd(EndType type)
 	StopPlayerMove();
 
 	endMenu_.Open(type == EndType::Clear ? StageEndMenu::Type::Clear : StageEndMenu::Type::GameOver, !scoreAttack_.IsEnabled());
+
+	//BGMを止めて終わりのジングルを鳴らす
+	isEndJingle_ = true;
+	SoundManager::GetInstance().PlayJingle(type == EndType::Clear ? SoundManager::BgmType::GameClear : SoundManager::BgmType::GameOver);
 	update_ = &GameScene::EndUpdate;
 }
 
@@ -954,8 +1037,8 @@ void GameScene::ChangeToNextStage()
 	{
 		if (stage.id != stage_.nextStageId) continue;
 
-		//フェードアウトの間に次のステージを先読みする
-		auto pNext = std::make_shared<GameScene>(sceneManager_, stage);
+		//フェードアウトの間に次のステージを先読みする。弾は持ち越す
+		auto pNext = std::make_shared<GameScene>(sceneManager_, stage, false, pPlayer_->GetTotalAmmo());
 		pNext->StartLoad();
 		nextScene_ = pNext;
 		fade_.StartFadeOut();
@@ -1003,7 +1086,7 @@ void GameScene::EndUpdate()
 	//選んだ先へフェードアウトする
 	if (choice == StageEndMenu::Choice::Retry)
 	{
-		nextScene_ = std::make_shared<GameScene>(sceneManager_, stage_, true);
+		nextScene_ = std::make_shared<GameScene>(sceneManager_, stage_, true, carryAmmo_);
 	}
 	else
 	{
@@ -1301,6 +1384,21 @@ void GameScene::NormalDraw()
 		if (!isEvent)
 		{
 			hud_.Draw(*pPlayer_);
+		}
+
+		//敵が気づきかけている・見つけた瞬間の「！」(いったん出さない。戻すときはコメントを外す)
+		//if (!isEvent)
+		//{
+		//	for (const auto& pEnemy : enemies_)
+		//	{
+		//		pEnemy->DrawAlertMarker();
+		//	}
+		//}
+
+		//ゴールの方向の目印
+		if (!isEvent)
+		{
+			goal_.DrawMarker(pPlayer_->GetPos());
 		}
 
 		//範囲のヒント

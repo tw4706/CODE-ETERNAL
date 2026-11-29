@@ -120,6 +120,27 @@ void Navigator::PlayEvent(const std::string& trigger)
 	}
 }
 
+void Navigator::Skip()
+{
+	//何も出ていないときと、消えていく途中は送らない
+	if (current_ < 0 || isClosing_) return;
+
+	//出始めは送らない(連打で読む前のセリフまで飛ばさないように)
+	if (alpha_ < 1.0f) return;
+
+	//文字送りの途中なら、全文を出す
+	const float charNum = static_cast<float>(CountChars(lines_[current_].text));
+	if (typedNum_ < charNum)
+	{
+		typedNum_ = charNum;
+		return;
+	}
+
+	//出し終わっていたら、声を止めて消し始める(消え終わると次のセリフが始まる)
+	if (voiceHandles_[current_] != -1) StopSoundMem(voiceHandles_[current_]);
+	isClosing_ = true;
+}
+
 void Navigator::Update(const Vector3& playerPos, float deltaTime)
 {
 	//範囲に初めて入ったセリフを予約する

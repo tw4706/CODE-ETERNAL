@@ -7,9 +7,6 @@ class Collider;
 class SphereCollider;
 class CapsuleCollider;
 
-/// <summary>
-/// “G‚Ì•”ˆÊ‚²‚Æ‚Ì“–‚½‚è”»’è(“ªE“·E˜rE‹r)
-/// </summary>
 class EnemyHitBoxes
 {
 public:

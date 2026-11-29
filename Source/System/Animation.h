@@ -62,7 +62,8 @@ public:
 		BossFall,		//ボス登場の落下中
 		BossLand,		//ボス登場の着地
 		Knockback,		//吹っ飛びノックバック
-		KnockbackGetUp	//吹っ飛び後の起き上がり
+		KnockbackGetUp,	//吹っ飛び後の起き上がり
+		Standing		//リザルトの立ち姿
 	};
 
 	//方向ブレンドの方向

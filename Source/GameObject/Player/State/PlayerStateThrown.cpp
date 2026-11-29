@@ -102,6 +102,7 @@ void PlayerStateThrown::Update()
 				pCamera->Shake(kLandShakeTime, kLandShakePower);
 			}
 			EffectManager::GetInstance().Play(EffectManager::EffectType::LandDust, pPlayer->GetPos());
+			SoundManager::GetInstance().PlaySe(SoundManager::SeType::PlayerFallGround);
 			phase_ = Phase::Down;
 			timer_ = 0.0f;
 		}

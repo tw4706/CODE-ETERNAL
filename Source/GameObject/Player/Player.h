@@ -64,6 +64,17 @@ public:
 	void AddReserveAmmo(int ammo);
 
 	/// <summary>
+	/// 持っている弾の合計(マガジンと予備)の取得。次のステージへ持ち越すのに使う
+	/// </summary>
+	int GetTotalAmmo()const;
+
+	/// <summary>
+	/// 持っている弾の合計から弾数を設定する。前のステージから持ち越すのに使う(Initのあとに呼ぶ)
+	/// </summary>
+	/// <param name="totalAmmo">マガジンと予備を合わせた弾数</param>
+	void SetTotalAmmo(int totalAmmo);
+
+	/// <summary>
 	/// カメラの注視点を取得
 	/// </summary>
 	Vector3 GetCameraTarget()const;
@@ -437,6 +448,16 @@ public:
 	/// <param name="type">音の種類</param>
 	void EmitNoise(float radius, NoiseBoard::NoiseType type);
 
+	/// <summary>
+	/// 歩き・走りのステートの間だけ足音を鳴らす
+	/// </summary>
+	void UpdateFootstep();
+
+	/// <summary>
+	/// 足音を止める
+	/// </summary>
+	void StopFootstep();
+
 protected:
 	/// <summary>
 	/// ナイフ攻撃が敵に当たったときの処理
@@ -554,6 +575,16 @@ private:
 
 	//音のイベントを出す先
 	NoiseBoard* pNoiseBoard_ = nullptr;
+
+	//鳴らしている足音
+	enum class Footstep
+	{
+		None,
+		Walk,
+		Run,
+	};
+	Footstep footstep_ = Footstep::None;
+	int footstepHandle_ = -1;
 
 	//床の血だまりを出すか
 	bool isBloodFloorEnabled_ = true;

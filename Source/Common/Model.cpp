@@ -121,7 +121,7 @@ void Model::ReleaseOriginal(const std::wstring& path)
 	}
 }
 
-void Model::Draw()
+void Model::Draw() const
 {
 	if (modelH_ != -1)
 	{

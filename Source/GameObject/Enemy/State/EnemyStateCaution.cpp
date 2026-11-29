@@ -2,6 +2,7 @@
 #include "Enemy/EnemyBase.h"
 #include "Angle.h"
 #include "GameTime.h"
+#include "SoundManager.h"
 #include <DxLib.h>
 #include <cmath>
 
@@ -83,11 +84,16 @@ void EnemyStateCaution::Update()
 		if (pEnemy->GetAnimationState() != Animation::AnimationState::Scream)
 		{
 			pEnemy->ChangeAnimation(Animation::AnimationState::Scream);
+			StopScreamSe();
+			screamSeHandle_ = SoundManager::GetInstance().PlaySe3D(SoundManager::SeType::ZombieScream, pEnemy->GetHeadPos());
 		}
 
 		//叫び終わるまで待つ
 		if (pEnemy->GetAnimationState() == Animation::AnimationState::Scream && !pEnemy->IsAnimationEnd()) return;
 		pEnemy->SetScreaming(false);
+
+		//叫びのアニメーションに合わせて声を切る
+		StopScreamSe();
 	}
 
 	if (isSeePlayer)
@@ -166,6 +172,7 @@ void EnemyStateCaution::Exit()
 
 	//叫びの途中で別の状態に移った場合も解除しておく
 	pEnemy->SetScreaming(false);
+	StopScreamSe();
 
 	//調べている途中で別の状態に移った場合も解除しておく
 	pEnemy->SetSearching(false);
@@ -176,4 +183,10 @@ void EnemyStateCaution::FinishSearch(EnemyBase& enemy)
 	//調べ終わったので、ゲージが0なら警戒をやめられるようにする
 	isSearchDone_ = true;
 	enemy.SetSearching(false);
+}
+
+void EnemyStateCaution::StopScreamSe()
+{
+	SoundManager::GetInstance().StopSeHandle(screamSeHandle_);
+	screamSeHandle_ = -1;
 }

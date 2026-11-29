@@ -15,7 +15,7 @@ private:
     //ダウンのタイマー
     float downTimer_ = 0.0f;
 
-    //頭の上で回る星のエフェクト
-    int stunEffect_ = -1;
+    //次に傷から血を噴き出すまでの時間
+    float bloodTimer_ = 0.0f;
 };
 

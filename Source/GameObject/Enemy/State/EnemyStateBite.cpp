@@ -1,5 +1,6 @@
 #include "EnemyStateBite.h"
 #include "Enemy/EnemyBase.h"
+#include "SoundManager.h"
 
 EnemyStateBite::EnemyStateBite(std::weak_ptr<EnemyBase> pEnemy) :
 	EnemyStateBase(pEnemy)
@@ -16,6 +17,8 @@ void EnemyStateBite::Enter()
 
 	//速度をリセットしてその場で止まる
 	pEnemy->StopMove();
+
+	SoundManager::GetInstance().PlaySe3D(SoundManager::SeType::ZombieBite, pEnemy->GetHeadPos());
 }
 
 void EnemyStateBite::Update()

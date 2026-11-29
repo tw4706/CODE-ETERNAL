@@ -20,7 +20,7 @@ public:
 	void Init();
 
 	/// <summary>
-	/// レーザーの位置と向きの更新(止まっていれば再生する)
+	/// レーザーの位置と向きの更新
 	/// </summary>
 	/// <param name="start">銃口の位置</param>
 	/// <param name="end">レーザーの先端の位置</param>

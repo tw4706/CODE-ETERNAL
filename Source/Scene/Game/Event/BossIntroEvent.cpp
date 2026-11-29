@@ -110,7 +110,12 @@ void BossIntroEvent::Update()
 	break;
 
 	case Phase::Land:
-		if (phaseTime_ >= kLandTime) ChangePhase(Phase::Look);
+		if (phaseTime_ >= kLandTime)
+		{
+			//ƒvƒŒƒCƒ„[‚ğŒ©‚Ä–i‚¦‚é
+			SoundManager::GetInstance().PlaySe(SoundManager::SeType::BossScream);
+			ChangePhase(Phase::Look);
+		}
 		break;
 
 	case Phase::Look:

@@ -20,8 +20,10 @@ public:
 		StageSelect,	//ステージ選択
 	};
 
+	~StageEndMenu();
+
 	/// <summary>
-	/// フォントを作る
+	/// フォントと見出しの画像を作る
 	/// </summary>
 	void Init();
 
@@ -71,9 +73,12 @@ private:
 	//項目のカーソル
 	int cursor_ = 0;
 
-	//見出しと項目のフォント
-	FontHandle titleFont_;
+	//項目のフォント
 	FontHandle textFont_;
+
+	//見出しの画像(ステージクリア・ゲームオーバー)
+	int clearHandle_ = -1;
+	int gameOverHandle_ = -1;
 
 	//選んでいる項目のカーソル
 	CursorBar cursorBar_;

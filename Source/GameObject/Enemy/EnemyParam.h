@@ -2,9 +2,6 @@
 #include <string>
 #include <unordered_map>
 
-/// <summary>
-/// “G‚ÌŽí—Þ‚²‚Æ‚Ì
-/// </summary>
 struct EnemyParam
 {
 	//‘Ì

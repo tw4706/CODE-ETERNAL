@@ -3,6 +3,7 @@
 #include "GameTime.h"
 #include "Input.h"
 #include "SoundManager.h"
+#include "Weapon/Pistol.h"
 
 PlayerStateReload::PlayerStateReload(std::weak_ptr<Player> pPlayer) :
 	PlayerStateBase(pPlayer)

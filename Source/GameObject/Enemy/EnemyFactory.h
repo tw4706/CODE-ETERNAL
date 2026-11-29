@@ -3,10 +3,6 @@
 #include <string>
 
 class EnemyBase;
-
-/// <summary>
-/// í—Ş–¼‚©‚ç“G‚ğì‚é(í—Ş–¼‚ğ‘‚­êŠ‚ğ‚±‚±‚¾‚¯‚É‚·‚é)
-/// </summary>
 namespace EnemyFactory
 {
 	/// <summary>

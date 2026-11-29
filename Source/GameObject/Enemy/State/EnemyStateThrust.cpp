@@ -2,6 +2,7 @@
 #include "Enemy/EnemyBase.h"
 #include "GameTime.h"
 #include "EffectManager.h"
+#include "SoundManager.h"
 
 namespace
 {
@@ -37,6 +38,7 @@ void EnemyStateThrust::Enter()
 	pEnemy->StopMove();
 
 	EffectManager::GetInstance().Play(EffectManager::EffectType::AttackWarning, pEnemy->GetHeadPos());
+	SoundManager::GetInstance().PlaySe3D(SoundManager::SeType::YariCharge, pEnemy->GetHeadPos());
 }
 
 void EnemyStateThrust::Update()
@@ -114,6 +116,7 @@ void EnemyStateThrust::ChangePhase(AttackPhase nextPhase)
 
 	case AttackPhase::Thrust:
 		pEnemy->ChangeAnimation(Animation::AnimationState::Thrust);
+		SoundManager::GetInstance().PlaySe3D(SoundManager::SeType::YariThrust, pEnemy->GetHeadPos());
 
 		//攻撃判定を出せるようにする(出るのはヒットフレームの間だけ)
 		pEnemy->StartAttack();

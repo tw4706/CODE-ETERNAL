@@ -1,10 +1,6 @@
 #pragma once
 #include "EnemyStateBase.h"
 
-/// <summary>
-/// はじかれ状態(攻撃をパリィされたとき)
-/// はじかれのアニメーションが終わるまでその場で止まる
-/// </summary>
 class EnemyStateParried :public EnemyStateBase
 {
 public:

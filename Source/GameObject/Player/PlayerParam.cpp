@@ -47,7 +47,7 @@ PlayerParam LoadPlayerParam(const std::wstring& path)
 
 	//•Ï‘•
 	param.disguiseTime = CSV::GetFloat(csv, "DisguiseTime");
-	param.disguiseCount = CSV::GetInt(csv, "DisguiseCount");
+	param.disguiseCooldown = CSV::GetFloat(csv, "DisguiseCooldown");
 	param.zombieHitStartFrame = CSV::GetFloat(csv, "ZombieHitStartFrame");
 	param.zombieHitEndFrame = CSV::GetFloat(csv, "ZombieHitEndFrame");
 

@@ -2,6 +2,7 @@
 #include "GameTime.h"
 #include "Vector3.h"
 #include <Dxlib.h>
+#include <algorithm>
 #include "EffectManager.h"
 #include "SoundManager.h"
 
@@ -56,6 +57,12 @@ void Disguise::Update(const Vector3& pos)
 		disguiseTimer_ = 0.0f;
 	}
 
+	//変装していない間はクールタイムを減らす
+	if (!IsDisguising())
+	{
+		cooldownTimer_ = (std::max)(cooldownTimer_ - deltaTime, 0.0f);
+	}
+
 	//前のフレームの通知を消す
 	isStarted_ = false;
 	isEnded_ = false;
@@ -77,6 +84,9 @@ void Disguise::Update(const Vector3& pos)
 
 		isDisguised_ = false;
 		isEnded_ = true;
+
+		//解けた(時間切れ・見破られた・解除された)ところからクールタイムを始める
+		cooldownTimer_ = cooldownTime_;
 	}
 }
 void Disguise::Draw(const Matrix4x4& worldMat)
@@ -95,15 +105,13 @@ void Disguise::UseDisguise()
 	//使用できない場合は何もしない
 	if (!CanUseDisguise())return;
 
-	disguiseCount_--;
-
 	disguiseTimer_ = disguiseTime_;
 }
 
-void Disguise::SetParam(float disguiseTime, int disguiseCount)
+void Disguise::SetParam(float disguiseTime, float cooldownTime)
 {
 	disguiseTime_ = disguiseTime;
-	disguiseCount_ = disguiseCount;
+	cooldownTime_ = cooldownTime;
 }
 
 void Disguise::CancelDisguise()

@@ -6,10 +6,17 @@ Id,Type,PatrolState,Facing,X1,Y1,X2,Y2,X3,Y3,X4,Y4,GoalGuard
 G1,TZombie,Orbit,East,7,6,14,6,14,10,7,10
 G2,TZombie,Return,South,11,5,11,11,,,,
 G3,TZombie,Return,East,4,13,14,13,,,,
-G4,TZombie,Return,North,17,11,17,4,,,,
+G4,TZombie,Return,North,17,12,17,9,,,,
 G5,TZombie,Return,East,12,2,15,2,,,,
+G6,TZombie,Return,South,17,7,,,,,,
+#ゴール前の門の南で、倒れた死体(Stage1_Corpse_Edit.pyで描画モデルに焼き込んだもの。マス(13.5, 4.45))に群がるゾンビの群れ。死体を東西南北から囲んで、死体の方を向かせる。門を抜けるには群れのすぐ横を通るので、変装していないと必ず見つかる,,,,,,,,,,,
+G7,TZombie,Return,East,12.7,4.45,,,,,,
+G8,TZombie,Return,West,14.3,4.45,,,,,,
+G9,TZombie,Return,North,13.5,5.35,,,,,,
+G10,TZombie,Return,South,13.5,3.65,,,,,,
+G11,TZombie,Return,West,14.2,5.1,,,,,,
 L1,YariZombie,Return,South,12,4,,,,,,
-L2,YariZombie,Return,South,15,4,,,,,,
+L2,YariZombie,Return,South,15,4,15,7,,,,
 L3,YariZombie,Return,South,4,1,4,6,,,,
 L4,YariZombie,Return,West,16,2,,,,,,,1
 L5,YariZombie,Return,South,18,2,,,,,,,1

@@ -16,6 +16,11 @@ private:
     /// </summary>
     void FinishSearch(EnemyBase& enemy);
 
+    /// <summary>
+    /// 叫び声を止める
+    /// </summary>
+    void StopScreamSe();
+
     //見回しを始めたときの向き
     float lookBaseYaw_ = 0.0f;
     //見回しの経過時間
@@ -29,5 +34,8 @@ private:
 
     //パスを作り出すタイマー
     float createPathTime_ = 0.0f;
+
+    //鳴らしている叫び声のハンドル
+    int screamSeHandle_ = -1;
 };
 

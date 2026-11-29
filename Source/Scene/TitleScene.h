@@ -155,8 +155,8 @@ private:
 	int shakeX_ = 0;
 	int shakeY_ = 0;
 
-	//ロゴの上端
-	int logoY_ = 0;
+	//タイトルロゴの画像
+	int logoHandle_ = -1;
 
 	//切れかけの電灯のように、ロゴが暗くなる残りフレーム
 	int logoFlickerFrame_ = 0;
@@ -189,7 +189,6 @@ private:
 	ScreenNoise noise_;
 	CursorBar cursorBar_;
 	FontHandle hudFont_;
-	FontHandle logoFont_;
 	FontHandle subFont_;
 	FontHandle menuFont_;
 	FontHandle guideFont_;

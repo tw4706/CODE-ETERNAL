@@ -37,6 +37,10 @@ public:
 		EnemySpawn,			//敵の出現
 		EnemyMelt,			//敵が黒く溶ける
 		BloodFloor,			//床に残る血だまり
+		GoalReach,			//ゴールに着いた
+		DeathBloodPool,		//ザコが倒れたあとに広がる大きな血だまり
+		BossDeathBlood,		//ボスが倒れたときの大量の血しぶき
+		BossDownBlood,		//ボスのダウン中に傷から噴き出す血
 	};
 
 	/// <summary>

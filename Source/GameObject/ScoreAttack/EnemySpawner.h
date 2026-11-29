@@ -22,11 +22,6 @@ struct SpawnPhase
 /// <param name="path">CSVのパス(1行に1段階、経過時間の早い順)</param>
 std::vector<SpawnPhase> LoadSpawnPhases(const std::wstring& path);
 
-/// <summary>
-/// スコアアタックの敵の湧き
-/// 敵の数が上限を下回ったら、湧き地点(門)のどれかから1体ずつ補充する
-/// 敵を作るのはゲームシーンで、ここでは「いつ・どこに」湧かせるかだけを決める
-/// </summary>
 class EnemySpawner
 {
 public:
