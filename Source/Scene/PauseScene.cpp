@@ -135,7 +135,7 @@ void PauseScene::Draw()
 {
 	//後ろのゲーム画面を暗くする
 	SetDrawBlendMode(DX_BLENDMODE_ALPHA, kBackAlpha);
-	DrawBox(0, 0, Game::kScreenWidth, Game::kScreenHeight, Game::BlackColor(), TRUE);
+	DrawBox(0, 0, Game::kScreenWidth, Game::kScreenHeight, Game::BlackColor(), true);
 	SetDrawBlendMode(DX_BLENDMODE_NOBLEND, 0);
 
 	//見出し
@@ -328,11 +328,11 @@ void PauseScene::DrawSlider(int y, int value, int minValue, int maxValue, unsign
 
 	//バー全体を灰色で描き、つまみまでを色で塗る
 	const unsigned int emptyColor = GetColor(kSliderEmptyGray, kSliderEmptyGray, kSliderEmptyGray);
-	DrawBox(kSliderX, centerY - kSliderBarHalfHeight, right, centerY + kSliderBarHalfHeight, emptyColor, TRUE);
-	DrawBox(kSliderX, centerY - kSliderBarHalfHeight, knobX, centerY + kSliderBarHalfHeight, color, TRUE);
+	DrawBox(kSliderX, centerY - kSliderBarHalfHeight, right, centerY + kSliderBarHalfHeight, emptyColor, true);
+	DrawBox(kSliderX, centerY - kSliderBarHalfHeight, knobX, centerY + kSliderBarHalfHeight, color, true);
 
 	//つまみ
-	DrawCircle(knobX, centerY, kSliderKnobRadius, color, TRUE);
+	DrawCircle(knobX, centerY, kSliderKnobRadius, color, true);
 
 	//スライダーの右に数字を出す
 	if (value == 0)

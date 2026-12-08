@@ -114,15 +114,15 @@ namespace
 		if (IsRoundButton(part))
 		{
 			const float cx = x + half;
-			DrawCircleAA(cx, static_cast<float>(centerY), half, kCircleVertexNum, body, TRUE);
-			if (!isSolid) DrawCircleAA(cx, static_cast<float>(centerY), half - 1.0f, kCircleVertexNum, ink, FALSE, 2.0f);
+			DrawCircleAA(cx, static_cast<float>(centerY), half, kCircleVertexNum, body, true);
+			if (!isSolid) DrawCircleAA(cx, static_cast<float>(centerY), half - 1.0f, kCircleVertexNum, ink, false, 2.0f);
 		}
 		else
 		{
 			const int round = static_cast<int>(height * kRectRoundRate);
 			const int top = centerY - static_cast<int>(half);
-			DrawRoundRect(x, top, x + width, top + height, round, round, body, TRUE);
-			if (!isSolid) DrawRoundRect(x, top, x + width, top + height, round, round, ink, FALSE);
+			DrawRoundRect(x, top, x + width, top + height, round, round, body, true);
+			if (!isSolid) DrawRoundRect(x, top, x + width, top + height, round, round, ink, false);
 		}
 		DrawStringToHandle(x + (width - TextWidth(part, font)) / 2, centerY - fontSize / 2, part.c_str(), ink, font);
 	}
@@ -166,7 +166,7 @@ void ButtonIcon::Draw(int left, int centerY, const std::wstring& button, int alp
 			const float margin = static_cast<float>(kImageMargin * height) / ImageBodyHeight(handle);
 			const float top = centerY - height * 0.5f;
 			SetDrawMode(DX_DRAWMODE_BILINEAR);
-			DrawExtendGraphF(x - margin, top - margin, x + width + margin, top + height + margin, handle, TRUE);
+			DrawExtendGraphF(x - margin, top - margin, x + width + margin, top + height + margin, handle, true);
 			SetDrawMode(DX_DRAWMODE_NEAREST);
 		}
 		else

@@ -66,10 +66,10 @@ public:
 
 		for (auto& pComponent : pComponents_)
 		{
-			T* p = dynamic_cast<T*>(pComponent.get());
-			if (p != nullptr)
+			T* pFound = dynamic_cast<T*>(pComponent.get());
+			if (pFound != nullptr)
 			{
-				return p;
+				return pFound;
 			}
 		}
 		return nullptr;
@@ -89,10 +89,10 @@ public:
 		std::vector<T*> result;
 		for (auto& pComponent : pComponents_)
 		{
-			T* p = dynamic_cast<T*>(pComponent.get());
-			if (p != nullptr)
+			T* pFound = dynamic_cast<T*>(pComponent.get());
+			if (pFound != nullptr)
 			{
-				result.push_back(p);
+				result.push_back(pFound);
 			}
 		}
 		return result;

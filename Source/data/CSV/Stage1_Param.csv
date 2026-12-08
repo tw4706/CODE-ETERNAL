@@ -42,3 +42,4 @@ BossWallModel,Data/MV1/BossWall.mv1,‰ó‚ê‚é‘O‚Ì•Ç‚Ì”Â(‚Ü‚í‚è‚Ì•Ç‚Æ“¯‚¶Œ©‚½–Ú‚ÅŒŠ‚
 BossWallBrokenModel,Data/MV1/BossWall_Broken.mv1,‰ó‚ê‚½‚ ‚Æ‚Ì•Ç(ŒŠ‚Ì‚Ó‚¿‚ÌƒMƒUƒMƒU‚Æ”j•Ð)Bƒ{ƒX‚ª”ò‚Ño‚µ‚½uŠÔ‚É·‚µ‘Ö‚¦‚é
 BossWallX,10.5,•Ç‚Ì”Â‚ð’u‚­ƒ}ƒXx(ƒ‚ƒfƒ‹‚ÌŒ´“_BŒŠ‚É‚Ò‚Á‚½‚è‡‚¤)
 BossWallY,0.5,•Ç‚Ì”Â‚ð’u‚­ƒ}ƒXy(–k‚Ì•Ç‚Ì’Ê˜H‘¤‚Ì–Ê)
+NaviFile,data/CSV/Stage1_Navi.csv,ƒiƒrƒQ[ƒ^[‚ÌƒZƒŠƒt‚ÌCSV

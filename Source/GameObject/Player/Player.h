@@ -485,6 +485,11 @@ private:
 	bool ApplyInputLock();
 
 	/// <summary>
+	/// 足が着いた瞬間に足音を1回鳴らす
+	/// </summary>
+	void UpdateStepSound();
+
+	/// <summary>
 	/// 蹴りの入力を受け付ける
 	/// どのステートからでも蹴れるよう、ステートの更新より前に呼ぶ
 	/// </summary>
@@ -585,6 +590,15 @@ private:
 	};
 	Footstep footstep_ = Footstep::None;
 	int footstepHandle_ = -1;
+
+	//足首のフレーム番号(プレイヤーと変装のモデル)
+	int leftFootFrame_ = -1;
+	int rightFootFrame_ = -1;
+	int disguiseLeftFootFrame_ = -1;
+	int disguiseRightFootFrame_ = -1;
+
+	//上がっている足(1:左 -1:右 0:なし)
+	int raisedFoot_ = 0;
 
 	//床の血だまりを出すか
 	bool isBloodFloorEnabled_ = true;

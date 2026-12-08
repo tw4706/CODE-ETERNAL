@@ -37,7 +37,7 @@ public:
 	/// <summary>
 	/// •¶š‚©‚çƒNƒŠƒAğŒ‚É•ÏŠ·‚·‚é
 	/// </summary>
-	static ClearType ToClearType(const std::string& str);
+	static ClearType ToClearType(const std::string& name);
 
 	void Init();
 

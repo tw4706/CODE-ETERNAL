@@ -121,11 +121,11 @@ namespace
 bool SaveCameraEventParams(const std::wstring& path, const std::unordered_map<std::string, CameraEventParam>& params)
 {
 	//元のファイルを行ごとに読む
-	std::ifstream in(path, std::ios::binary);
-	if (!in) return false;
+	std::ifstream readFile(path, std::ios::binary);
+	if (!readFile) return false;
 	std::stringstream buffer;
-	buffer << in.rdbuf();
-	in.close();
+	buffer << readFile.rdbuf();
+	readFile.close();
 
 	const std::string text = buffer.str();
 	const bool isCrlf = text.find('\r') != std::string::npos;
@@ -153,20 +153,20 @@ bool SaveCameraEventParams(const std::wstring& path, const std::unordered_map<st
 		if (it == params.end()) continue;
 
 		std::string newLine = cells[0];
-		for (size_t c = 1; c < columns.size(); ++c)
+		for (size_t column = 1; column < columns.size(); ++column)
 		{
-			newLine += "," + GetParamText(it->second, columns[c]);
+			newLine += "," + GetParamText(it->second, columns[column]);
 		}
 		lines[i] = newLine;
 	}
 
 	//書き出す
-	std::ofstream out(path, std::ios::binary | std::ios::trunc);
-	if (!out) return false;
+	std::ofstream writeFile(path, std::ios::binary | std::ios::trunc);
+	if (!writeFile) return false;
 	const char* newLineCode = isCrlf ? "\r\n" : "\n";
-	for (const std::string& l : lines)
+	for (const std::string& writeLine : lines)
 	{
-		out << l << newLineCode;
+		writeFile << writeLine << newLineCode;
 	}
 	return true;
 }

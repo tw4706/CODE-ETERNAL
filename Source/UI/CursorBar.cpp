@@ -80,7 +80,7 @@ void CursorBar::Draw() const
 	const int prevDrawMode = GetDrawMode();
 	SetDrawMode(DX_DRAWMODE_BILINEAR);
 	SetDrawBlendMode(DX_BLENDMODE_ADD, kAddAlpha);
-	DrawGraphF(left, top, handle_, TRUE);
+	DrawGraphF(left, top, handle_, true);
 	SetDrawBlendMode(DX_BLENDMODE_NOBLEND, 0);
 	SetDrawMode(prevDrawMode);
 }

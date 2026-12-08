@@ -80,14 +80,14 @@ Vector3& Vector3::operator/=(float scalar)
 //ベクトルの正規化
 Vector3 Vector3::Normalize() const
 {
-	float len = Length();
+	float length = Length();
 
-	if (len < 0.0001f)
+	if (length < 0.0001f)
 	{
 		return Vector3(0.0f, 0.0f, 0.0f);
 	}
 
-	return Vector3(x / len, y / len, z / len);
+	return Vector3(x / length, y / length, z / length);
 }
 
 //ベクトルの長さ

@@ -98,6 +98,19 @@ public:
 	void OnEndGetUp();
 
 	/// <summary>
+	/// 後ろへ跳ぶ着地点を探す
+	/// </summary>
+	/// <param name="distance">跳ぶ距離</param>
+	/// <param name="landPos">見つかった着地点</param>
+	/// <returns>見つかったらtrue</returns>
+	bool FindBackJumpLandPos(float distance, Vector3& landPos) const;
+
+	/// <summary>
+	/// 後ろへ跳ぶのが終わったことを通知する関数
+	/// </summary>
+	void OnEndBackJump();
+
+	/// <summary>
 	/// デバッグ用のGUIにボスの状態と操作を描く
 	/// </summary>
 	void DrawDebugBossGui() override;
@@ -194,6 +207,9 @@ private:
 
 	//起き上がり中かどうか
 	bool isGetUp_ = false;
+
+	//後ろへ跳んでいるかどうか
+	bool isBackJump_ = false;
 
 	//今のフィニッシュが最後かどうか
 	bool isLastFinish_ = false;

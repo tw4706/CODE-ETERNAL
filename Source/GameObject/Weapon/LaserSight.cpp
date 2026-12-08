@@ -70,8 +70,8 @@ void LaserSight::Draw() const
 	if (side.Length() < 0.0001f)
 	{
 		//カメラが線の真後ろにあるときは固定の軸を使う
-		const Vector3 ref = (std::fabs(dir.y) < 0.99f) ? Vector3{ 0.0f, 1.0f, 0.0f } : Vector3{ 1.0f, 0.0f, 0.0f };
-		side = dir.Cross(ref);
+		const Vector3 axis = (std::fabs(dir.y) < 0.99f) ? Vector3{ 0.0f, 1.0f, 0.0f } : Vector3{ 1.0f, 0.0f, 0.0f };
+		side = dir.Cross(axis);
 	}
 	side = side.Normalize() * (kLaserWidth * 0.5f);
 
@@ -86,25 +86,25 @@ void LaserSight::Draw() const
 	VERTEX3D vertex[6];
 	for (int i = 0; i < 6; i++)
 	{
-		const int c = order[i];
-		vertex[i].pos = corner[c].ToDxlibVector();
+		const int index = order[i];
+		vertex[i].pos = corner[index].ToDxlibVector();
 		vertex[i].norm = VGet(0.0f, 1.0f, 0.0f);
 		vertex[i].dif = color;
 		vertex[i].spc = spc;
-		vertex[i].u = u[c];
-		vertex[i].v = v[c];
+		vertex[i].u = u[index];
+		vertex[i].v = v[index];
 		vertex[i].su = 0.0f;
 		vertex[i].sv = 0.0f;
 	}
 
 	//加算で光らせ、奥行きは見るが書き込まない
-	SetUseLighting(FALSE);
-	SetWriteZBuffer3D(FALSE);
+	SetUseLighting(false);
+	SetWriteZBuffer3D(false);
 	SetDrawBlendMode(DX_BLENDMODE_ADD, 255);
-	DrawPolygon3D(vertex, 2, beamGraph_, TRUE);
+	DrawPolygon3D(vertex, 2, beamGraph_, true);
 	SetDrawBlendMode(DX_BLENDMODE_NOBLEND, 0);
-	SetWriteZBuffer3D(TRUE);
-	SetUseLighting(TRUE);
+	SetWriteZBuffer3D(true);
+	SetUseLighting(true);
 }
 
 void LaserSight::Stop()

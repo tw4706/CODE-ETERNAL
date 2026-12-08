@@ -34,10 +34,10 @@ namespace HitCheck
 	/// <param name="a1">線分Aの終点</param>
 	/// <param name="b0">線分Bの始点</param>
 	/// <param name="b1">線分Bの終点</param>
-	/// <param name="outA">線分A上の最近点</param>
-	/// <param name="outB">線分B上の最近点</param>
+	/// <param name="closestA">線分A上の最近点</param>
+	/// <param name="closestB">線分B上の最近点</param>
 	void ClosestPointsSegmentSegment(const Vector3& a0, const Vector3& a1, const Vector3& b0, const Vector3& b1,
-		Vector3& outA, Vector3& outB);
+		Vector3& closestA, Vector3& closestB);
 
 	/// <summary>
 	/// 線分とカプセルが当たった点を求める

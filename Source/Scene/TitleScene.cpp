@@ -551,12 +551,12 @@ void TitleScene::DrawLogo() const
 	{
 		SetDrawBright(kGhostBrightR, 0, 0);
 		SetDrawBlendMode(DX_BLENDMODE_ADD, kGhostAlpha);
-		DrawRotaGraph(x + kGhostOffsetX, y, 1.0, 0.0, logoHandle_, TRUE);
+		DrawRotaGraph(x + kGhostOffsetX, y, 1.0, 0.0, logoHandle_, true);
 		SetDrawBright(255, 255, 255);
 	}
 
 	SetDrawBlendMode(DX_BLENDMODE_ALPHA, alpha);
-	DrawRotaGraph(x, y, 1.0, 0.0, logoHandle_, TRUE);
+	DrawRotaGraph(x, y, 1.0, 0.0, logoHandle_, true);
 
 	//赤い線はイントロの後半から出す
 	float subRate = 1.0f;
@@ -675,7 +675,7 @@ void TitleScene::InitStageView()
 	if (stageData.hasFog)
 	{
 		SetBackgroundColor(stageData.fogColorR, stageData.fogColorG, stageData.fogColorB);
-		SetFogEnable(TRUE);
+		SetFogEnable(true);
 		SetFogColor(stageData.fogColorR, stageData.fogColorG, stageData.fogColorB);
 		SetFogStartEnd(stageData.fogStartCells * pStage_->GetCellSize(), stageData.fogEndCells * pStage_->GetCellSize());
 	}
@@ -751,9 +751,9 @@ void TitleScene::UpdateCamera()
 	const Vector3& look = camLooks_[camIndex_];
 	const float toX = look.x - camPos_.x;
 	const float toZ = look.z - camPos_.z;
-	const float c = std::cos(angle);
-	const float s = std::sin(angle);
-	camTarget_ = Vector3(camPos_.x + toX * c - toZ * s, look.y, camPos_.z + toX * s + toZ * c);
+	const float cosAngle = std::cos(angle);
+	const float sinAngle = std::sin(angle);
+	camTarget_ = Vector3(camPos_.x + toX * cosAngle - toZ * sinAngle, look.y, camPos_.z + toX * sinAngle + toZ * cosAngle);
 }
 
 void TitleScene::DrawStageView()
@@ -776,7 +776,7 @@ void TitleScene::DrawStageView()
 	//裏画面に戻して、白黒にした映像を貼る
 	SetDrawScreen(DX_SCREEN_BACK);
 	GraphFilter(viewScreen_, DX_GRAPH_FILTER_MONO, kMonoCb, kMonoCr);
-	DrawGraph(0, 0, viewScreen_, FALSE);
+	DrawGraph(0, 0, viewScreen_, false);
 
 	//文字が読めるように少し暗くする
 	SetDrawBlendMode(DX_BLENDMODE_ALPHA, kViewDarkAlpha);
@@ -795,15 +795,15 @@ void TitleScene::DrawCut() const
 	for (int i = 0; i < kCutLineNum; ++i)
 	{
 		const int y = GetRand(Game::kScreenHeight);
-		const int h = 1 + GetRand(kCutLineMaxHeight);
+		const int lineHeight = 1 + GetRand(kCutLineMaxHeight);
 		const int gray = GetRand(255);
-		DrawBox(0, y, Game::kScreenWidth, y + h, GetColor(gray, gray, gray), true);
+		DrawBox(0, y, Game::kScreenWidth, y + lineHeight, GetColor(gray, gray, gray), true);
 	}
 	SetDrawBlendMode(DX_BLENDMODE_NOBLEND, 0);
 }
 
 void TitleScene::ResetFog() const
 {
-	SetFogEnable(FALSE);
+	SetFogEnable(false);
 	SetBackgroundColor(0, 0, 0);
 }

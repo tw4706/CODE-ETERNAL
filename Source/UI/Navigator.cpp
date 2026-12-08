@@ -227,10 +227,10 @@ void Navigator::Draw() const
 	if (!isClosing_ && alpha_ < kFlickerRate && GetRand(1) == 0) rate *= kFlickerDim;
 
 	SetDrawBlendMode(DX_BLENDMODE_ALPHA, static_cast<int>(kBackAlpha * rate));
-	DrawBox(left, top, left + kPanelWidth, top + height, Game::BlackColor(), TRUE);
+	DrawBox(left, top, left + kPanelWidth, top + height, Game::BlackColor(), true);
 
 	SetDrawBlendMode(DX_BLENDMODE_ALPHA, static_cast<int>(255 * rate));
-	DrawBox(left, top, left + kAccentWidth, top + height, GetColor(200, 60, 50), TRUE);
+	DrawBox(left, top, left + kAccentWidth, top + height, GetColor(200, 60, 50), true);
 	DrawStringToHandle(left + kPaddingX, top + kPaddingY, kName, GetColor(200, 60, 50), nameFont_.Get());
 
 	int y = top + kPaddingY + kNameHeight;
@@ -256,7 +256,7 @@ void Navigator::Begin(int index)
 	const int handle = voiceHandles_[current_];
 	if (handle == -1) return;
 	ChangeVolumeSoundMem(static_cast<int>(kVoiceVolume * SoundManager::GetInstance().GetSeVolumeRate()), handle);
-	PlaySoundMem(handle, DX_PLAYTYPE_BACK, TRUE);
+	PlaySoundMem(handle, DX_PLAYTYPE_BACK, true);
 }
 
 void Navigator::Release()

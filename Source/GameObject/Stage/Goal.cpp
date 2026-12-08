@@ -165,8 +165,8 @@ void Goal::DrawMarker(const Vector3& playerPos) const
 
 	//ふちの黒いひし形と、その上に金色のひし形
 	const float outer = kMarkerSize + kMarkerOutline;
-	DrawQuadrangleAA(x, y - outer, x + outer, y, x, y + outer, x - outer, y, Game::BlackColor(), TRUE);
-	DrawQuadrangleAA(x, y - kMarkerSize, x + kMarkerSize, y, x, y + kMarkerSize, x - kMarkerSize, y, color, TRUE);
+	DrawQuadrangleAA(x, y - outer, x + outer, y, x, y + outer, x - outer, y, Game::BlackColor(), true);
+	DrawQuadrangleAA(x, y - kMarkerSize, x + kMarkerSize, y, x, y + kMarkerSize, x - kMarkerSize, y, color, true);
 
 	//画面の外にあるときは、ゴールのある向きに矢印を出す
 	if (!isOnScreen)
@@ -176,7 +176,7 @@ void Goal::DrawMarker(const Vector3& playerPos) const
 		const float baseX = x + dirX * kArrowOffset;
 		const float baseY = y + dirY * kArrowOffset;
 		DrawTriangleAA(tipX, tipY, baseX - dirY * kArrowSize, baseY + dirX * kArrowSize,
-			baseX + dirY * kArrowSize, baseY - dirX * kArrowSize, color, TRUE);
+			baseX + dirY * kArrowSize, baseY - dirX * kArrowSize, color, true);
 	}
 
 	//ひし形の下に、ゴールまでの距離をメートルで出す

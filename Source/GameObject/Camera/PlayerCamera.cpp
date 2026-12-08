@@ -192,13 +192,13 @@ void PlayerCamera::Update()
 	{
 		returnTimer_ += deltaTime;
 
-		float t = (std::min)(returnTimer_ / returnTime_, 1.0f);
-		float ease = isOpening_ ? Easing::InOutCubic(t) : Easing::OutCubic(t);
+		float returnRate = (std::min)(returnTimer_ / returnTime_, 1.0f);
+		float ease = isOpening_ ? Easing::InOutCubic(returnRate) : Easing::OutCubic(returnRate);
 
 		pos_ = Vector3::Lerp(returnStartPos_, pos_, ease);
 		cameraTarget_ = Vector3::Lerp(returnStartTarget_, cameraTarget_, ease);
 
-		if (t >= 1.0f)
+		if (returnRate >= 1.0f)
 		{
 			isReturning_ = false;
 			isOpening_ = false;
@@ -505,20 +505,20 @@ void PlayerCamera::UpdateEvent()
 	Vector3 eventPos = base + dir * safeLength;
 
 	//寄せる割合(プレイヤーのアニメーションのフレームで決める)
-	float t = 0.0f;
+	float blendRate = 0.0f;
 	if (param.syncEndFrame > param.syncStartFrame)
 	{
 		const float frame = pPlayer_->GetAnimTime();
-		t = std::clamp((frame - param.syncStartFrame) / (param.syncEndFrame - param.syncStartFrame), 0.0f, 1.0f);
+		blendRate = std::clamp((frame - param.syncStartFrame) / (param.syncEndFrame - param.syncStartFrame), 0.0f, 1.0f);
 	}
 	else
 	{
-		t = (std::min)(event_.timer / param.blendTime, 1.0f);
+		blendRate = (std::min)(event_.timer / param.blendTime, 1.0f);
 	}
-	float ease = Easing::InOutCubic(t);
+	float ease = Easing::InOutCubic(blendRate);
 
 	//寄せ終わったら一定間隔で揺らす
-	if (t >= 1.0f && event_.isShaking)
+	if (blendRate >= 1.0f && event_.isShaking)
 	{
 		event_.shakeTimer += GameTime::GetDeltaTime();
 		if (event_.shakeTimer >= param.shakeInterval)
@@ -572,9 +572,9 @@ float PlayerCamera::FindSafeArmLength(const Vector3& start, const Vector3& dir, 
 	if (stageModelHandle_ < 0) return length;
 
 	//長さlenのアームの先に球を滑らせたとき、ステージに当たるか
-	auto isHit = [&](float len)
+	auto isHit = [&](float armLength)
 		{
-			Vector3 end = start + dir * len;
+			Vector3 end = start + dir * armLength;
 			MV1_COLL_RESULT_POLY_DIM result = MV1CollCheck_Capsule(stageModelHandle_, -1,
 				start.ToDxlibVector(), end.ToDxlibVector(), kArmProbeRadius);
 			bool hit = (result.HitNum > 0);

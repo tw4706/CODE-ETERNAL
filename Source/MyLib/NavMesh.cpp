@@ -5,7 +5,7 @@
 
 namespace
 {
-	//法線のY座標の向き(これを閾値とする)
+	//法線のY座標の向き(閾値)
 	constexpr float kPolygonNomarlYDir = 0.99f;
 
 	//同じ点とみなす距離
@@ -135,8 +135,8 @@ void NavMesh::BlockArea(const Vector3& min, const Vector3& max)
 	//範囲内のポリゴンに印を付ける
 	for (auto& polygon : polygons_)
 	{
-		const Vector3& c = polygon.center;
-		if (c.x < min.x || c.x > max.x || c.z < min.z || c.z > max.z) continue;
+		const Vector3& center = polygon.center;
+		if (center.x < min.x || center.x > max.x || center.z < min.z || center.z > max.z) continue;
 
 		polygon.isBlocked = true;
 	}
@@ -151,7 +151,8 @@ void NavMesh::BlockArea(const Vector3& min, const Vector3& max)
 		}
 
 		auto& ids = polygon.nearPolygonIds;
-		ids.erase(std::remove_if(ids.begin(), ids.end(), [this](int id) { return polygons_[id].isBlocked; }), ids.end());
+		ids.erase(std::remove_if(ids.begin(), ids.end(),
+			[this](int id) { return polygons_[id].isBlocked; }), ids.end());
 	}
 }
 
@@ -166,12 +167,12 @@ void NavMesh::BuildNeighbors()
 		{
 			//共有している長点数
 			int sharedVertex = 0;
-			for (int a = 0; a < 3; a++)
+			for (int indexA = 0; indexA < 3; indexA++)
 			{
-				for (int b = 0; b < 3; b++)
+				for (int indexB = 0; indexB < 3; indexB++)
 				{
 					//頂点の差分ベクトル
-					Vector3 diff = polygons_[i].vertices[a] - polygons_[j].vertices[b];
+					Vector3 diff = polygons_[i].vertices[indexA] - polygons_[j].vertices[indexB];
 
 					//差分ベクトルの2乗が閾値の2乗より小さいなら共有している頂点を増やす
 					if (diff.LengthSq() < kPointDistanceThreshold * kPointDistanceThreshold)

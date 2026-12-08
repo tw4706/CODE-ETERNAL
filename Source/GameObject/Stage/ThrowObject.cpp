@@ -154,7 +154,7 @@ void ThrowObject::Draw()
 	//モデルが無い場合はカプセルを描画
 	if (!pCollider_) return;
 	DrawCapsule3D(pCollider_->GetWorldA().ToDxlibVector(), pCollider_->GetWorldB().ToDxlibVector(),
-		pCollider_->GetRadius(), kCapsuleDivNum, kCapsuleColor, kCapsuleColor, FALSE);
+		pCollider_->GetRadius(), kCapsuleDivNum, kCapsuleColor, kCapsuleColor, false);
 }
 
 void ThrowObject::SetLandArea(const Vector3& min, const Vector3& max)
@@ -260,12 +260,12 @@ void ThrowObject::DrawLandMarker() const
 	{
 		fill[i] = (center + cornerDirs[i] * rate).ToDxlibVector();
 	}
-	SetUseLighting(FALSE);
+	SetUseLighting(false);
 	SetDrawBlendMode(DX_BLENDMODE_ALPHA, kMarkerFillAlpha);
-	DrawTriangle3D(fill[0], fill[1], fill[2], kMarkerColor, TRUE);
-	DrawTriangle3D(fill[0], fill[2], fill[3], kMarkerColor, TRUE);
+	DrawTriangle3D(fill[0], fill[1], fill[2], kMarkerColor, true);
+	DrawTriangle3D(fill[0], fill[2], fill[3], kMarkerColor, true);
 	SetDrawBlendMode(DX_BLENDMODE_NOBLEND, 0);
-	SetUseLighting(TRUE);
+	SetUseLighting(true);
 }
 
 Vector3 ThrowObject::GetLongAxis() const

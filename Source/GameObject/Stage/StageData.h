@@ -178,6 +178,7 @@ struct StageData
 	std::vector<NaviLineData> naviLines;		//ナビゲーターのセリフ(無いステージは空)
 	std::vector<TutorialCardData> cards;		//説明カード(無いステージは空)
 	bool hasParryTutorial = false;				//初めての突きでパリィを教えるか
+	bool hasFightTutorial = false;				//初めて敵が迫ったときと蹴れるときに戦い方を教えるか
 	bool hasFog = false;						//フォグをかけるステージかどうか
 	bool hasBossIntro = false;					//ボスの登場演出があるステージかどうか
 	bool hasRubble = false;						//瓦礫があるステージかどうか

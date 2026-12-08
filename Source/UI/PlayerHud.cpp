@@ -110,6 +110,9 @@ namespace
 	//連打のボタンの半径
 	constexpr float kMashButtonRadius = 24.0f;
 
+	//連打のボタンと文字の間
+	constexpr float kMashLabelSpace = 8.0f;
+
 	//ボタンを小刻みに押し込む速さと深さ(連打をうながす)
 	constexpr float kMashTapSpeed = 28.0f;
 	constexpr float kMashTapDepth = 0.1f;
@@ -204,9 +207,9 @@ namespace
 	{
 		const int fillWidth = static_cast<int>(width * std::clamp(rate, 0.0f, 1.0f));
 
-		DrawBox(left, top, left + width, top + height, kGaugeBackColor, TRUE);
-		DrawBox(left, top, left + fillWidth, top + height, color, TRUE);
-		DrawBox(left, top, left + width, top + height, kGaugeFrameColor, FALSE);
+		DrawBox(left, top, left + width, top + height, kGaugeBackColor, true);
+		DrawBox(left, top, left + fillWidth, top + height, color, true);
+		DrawBox(left, top, left + width, top + height, kGaugeFrameColor, false);
 	}
 
 	/// <summary>
@@ -434,7 +437,7 @@ void PlayerHud::DrawHpRing(const Player& player) const
 	SetDrawMode(DX_DRAWMODE_BILINEAR);
 
 	//後ろの枠
-	DrawRotaGraph(centerX, centerY, scale, 0.0, ringBarHandle_, TRUE);
+	DrawRotaGraph(centerX, centerY, scale, 0.0, ringBarHandle_, true);
 
 	//遅れて減る部分(白くしたリング)
 	SetBright(kRingDelayColor);
@@ -585,7 +588,7 @@ void PlayerHud::DrawKickDisplay(const Player& player) const
 		const int x = shadeLeft + shadeStep * i;
 		const float rate = 1.0f - static_cast<float>(i) / kKickShadeDivNum;
 		SetDrawBlendMode(DX_BLENDMODE_ALPHA, static_cast<int>(kKickShadeAlpha * rate));
-		DrawBox(x, centerY - shadeHalfHeight, x + shadeStep, centerY + shadeHalfHeight, Game::BlackColor(), TRUE);
+		DrawBox(x, centerY - shadeHalfHeight, x + shadeStep, centerY + shadeHalfHeight, Game::BlackColor(), true);
 	}
 
 	//ボタン
@@ -627,7 +630,7 @@ void PlayerHud::DrawMashPrompt() const
 	{
 		SetAlpha(kMashRippleAlpha * pressRate * appear);
 		DrawCircleAA(buttonX, buttonY, kMashButtonRadius + kMashRippleSpread * (1.0f - pressRate),
-			kKickCircleVertexNum, accentColor, FALSE, kMashRippleThick);
+			kKickCircleVertexNum, accentColor, false, kMashRippleThick);
 	}
 
 	//ボタン(今押してほしいので白く塗る)
@@ -635,11 +638,21 @@ void PlayerHud::DrawMashPrompt() const
 	ButtonIcon::Draw(static_cast<int>(buttonX - radius), kMashCenterY, kMashButton, static_cast<int>(255.0f * appear),
 		buttonFont, GetFontSizeToHandle(buttonFont), ButtonIcon::Style::Solid, static_cast<int>(radius * 2.0f));
 
+	//ボタンの下に何をするか
+	if (mashPrompt_.label[0] != L'\0')
+	{
+		const int labelFont = kickPromptFontHandle_.Get();
+		const int labelWidth = GetDrawStringWidthToHandle(mashPrompt_.label, static_cast<int>(wcslen(mashPrompt_.label)), labelFont);
+		SetAlpha(255.0f * appear);
+		DrawStringToHandle(Game::kScreenWidth / 2 - labelWidth / 2, static_cast<int>(kMashCenterY + kMashButtonRadius + kMashLabelSpace),
+			mashPrompt_.label, Game::WhiteColor(), labelFont, Game::BlackColor());
+	}
+
 	//やり切ったらボタンを白く光らせる
 	if (successRate > 0.0f)
 	{
 		SetDrawBlendMode(DX_BLENDMODE_ADD, static_cast<int>(255 * successRate));
-		DrawCircleAA(buttonX, buttonY, kMashButtonRadius + kMashGlowSpread, kKickCircleVertexNum, Game::WhiteColor(), TRUE);
+		DrawCircleAA(buttonX, buttonY, kMashButtonRadius + kMashGlowSpread, kKickCircleVertexNum, Game::WhiteColor(), true);
 	}
 
 	SetDrawBlendMode(DX_BLENDMODE_NOBLEND, 0);

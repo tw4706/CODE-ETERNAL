@@ -10,7 +10,7 @@ namespace
 	constexpr float kSamePosDistance = 0.01f;
 }
 
-std::vector<Vector3> FunnelPathSmoother::Smooth(const Vector3& start, const Vector3& goal,
+std::vector<Vector3> FunnelPathSmoother::Smooth(const Vector3& start, const Vector3& goal,float radius,
 	const std::vector<int>& polyIds, const std::vector<NavMeshPolygon>& polygons) const
 {
 	std::vector<Portal> portals;
@@ -26,8 +26,26 @@ std::vector<Vector3> FunnelPathSmoother::Smooth(const Vector3& start, const Vect
 		if (!from || !to) continue;
 
 		Portal portal;
+
 		if (FindSharedEdge(*from, *to, portal))
 		{
+			//ポータルの幅を半径分狭める
+			Vector3 edge = portal.right - portal.left;
+			edge.y = 0.0f;
+			float edgeLength = edge.Length();
+			if (edgeLength > radius * 2.0f)
+			{
+				Vector3 edgeDir = edge / edgeLength;
+				portal.left += edgeDir * radius;
+				portal.right -= edgeDir * radius;
+			}
+			else
+			{
+				// 狭すぎるときは真ん中を通す
+				Vector3 centerPos = (portal.left + portal.right) * 0.5f;
+				portal.left = portal.right = centerPos;
+			}
+
 			portals.push_back(portal);
 		}
 	}
@@ -38,7 +56,7 @@ std::vector<Vector3> FunnelPathSmoother::Smooth(const Vector3& start, const Vect
 	return StringPull(portals);
 }
 
-bool FunnelPathSmoother::FindSharedEdge(const NavMeshPolygon& from, const NavMeshPolygon& to, Portal& out) const
+bool FunnelPathSmoother::FindSharedEdge(const NavMeshPolygon& from, const NavMeshPolygon& to, Portal& portal) const
 {
 	Vector3 shared[2];
 	int count = 0;
@@ -59,13 +77,13 @@ bool FunnelPathSmoother::FindSharedEdge(const NavMeshPolygon& from, const NavMes
 
 	if (count < 2) return false;
 
-	out.right = shared[0];
-	out.left = shared[1];
+	portal.right = shared[0];
+	portal.left = shared[1];
 
 	//進行方向に対して左右をそろえる
-	if (TriArea2(from.center, out.right, out.left) > 0.0f)
+	if (TriArea2(from.center, portal.right, portal.left) > 0.0f)
 	{
-		std::swap(out.left, out.right);
+		std::swap(portal.left, portal.right);
 	}
 
 	return true;

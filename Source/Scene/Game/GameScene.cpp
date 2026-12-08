@@ -77,6 +77,8 @@ namespace
 	//ナビゲーターのセリフを呼ぶ名前
 	const char* const kParryEvent = "Parry";
 	const char* const kSeenEvent = "Seen";
+	const char* const kAimEvent = "Aim";
+	const char* const kKickEvent = "Kick";
 
 	//CSVのパス
 	const wchar_t* const kPlayerParamPath = L"data/CSV/PlayerParam.csv";
@@ -117,7 +119,7 @@ namespace
 			}
 		}
 		objects.erase(std::remove_if(objects.begin(), objects.end(),
-			[](const auto& obj) {return obj->IsDead(); }), objects.end());
+			[](const auto& pObject) {return pObject->IsDead(); }), objects.end());
 	}
 }
 
@@ -192,7 +194,7 @@ void GameScene::Init()
 	if (stageData.hasFog)
 	{
 		SetBackgroundColor(stageData.fogColorR, stageData.fogColorG, stageData.fogColorB);
-		SetFogEnable(TRUE);
+		SetFogEnable(true);
 		SetFogColor(stageData.fogColorR, stageData.fogColorG, stageData.fogColorB);
 		SetFogStartEnd(stageData.fogStartCells * pStage_->GetCellSize(), stageData.fogEndCells * pStage_->GetCellSize());
 	}
@@ -475,9 +477,10 @@ void GameScene::Prepare()
 	}
 	navigator_.SetLines(std::move(naviLines));
 
-	//説明カードとパリィの教え方。リトライでは出さない
+	//説明カードはリトライでは出さない。パリィの教え方はリトライでも出す
 	isCardShown_.assign(stageData.cards.size(), isRetry_);
-	parryTutorial_.SetEnabled(stageData.hasParryTutorial && !isRetry_);
+	parryTutorial_.SetEnabled(stageData.hasParryTutorial);
+	fightTutorial_.SetEnabled(stageData.hasFightTutorial);
 
 	//ボスの演出トリガーの初期化
 	bossIntroTrigger_.Init(stageData.bossIntro, *pStage_, stageData.hasBossIntro && !isRetry_);
@@ -734,9 +737,29 @@ void GameScene::NormalUpdate()
 	if (parryTutorial_.IsStarted())
 	{
 		stageHint_.ShowPrompt(L"LB", L"パリィ");
-		navigator_.PlayEvent(kParryEvent);
+		if (!isRetry_) navigator_.PlayEvent(kParryEvent);
 	}
 	if (parryTutorial_.IsEnded()) stageHint_.HidePrompt();
+
+	//初めて敵が迫ったときと蹴れるときに戦い方を教える
+	fightTutorial_.Update(enemies_, *pPlayer_, GameTime::GetRealDeltaTime());
+	switch (fightTutorial_.GetStartedStep())
+	{
+	case FightTutorial::Step::Aim:
+		stageHint_.ShowPrompt(L"LT", L"構える");
+		if (!isRetry_) navigator_.PlayEvent(kAimEvent);
+		break;
+	case FightTutorial::Step::Shoot:
+		stageHint_.ShowPrompt(L"RT", L"頭を撃つ");
+		break;
+	case FightTutorial::Step::Kick:
+		stageHint_.ShowPrompt(L"A", L"蹴り");
+		if (!isRetry_) navigator_.PlayEvent(kKickEvent);
+		break;
+	default:
+		break;
+	}
+	if (fightTutorial_.IsEnded()) stageHint_.HidePrompt();
 
 	//減った敵を湧き地点から生成する
 	if (scoreAttack_.HasSpawner() && debugCameraSwitch_.GetMode() != DebugCameraSwitch::Mode::Free && !debugGui_.IsStopSpawn())
@@ -1173,9 +1196,9 @@ void GameScene::DrawOpening()
 
 	const float rate = 1.0f - static_cast<float>(openingFrame_) / kOpeningFadeFrame;
 	SetDrawBlendMode(DX_BLENDMODE_ALPHA, static_cast<int>(255 * rate));
-	DrawGraph(0, 0, openingScreen_, FALSE);
+	DrawGraph(0, 0, openingScreen_, false);
 	SetDrawBlendMode(DX_BLENDMODE_ALPHA, static_cast<int>(kOpeningDarkAlpha * rate));
-	DrawBox(0, 0, Game::kScreenWidth, Game::kScreenHeight, Game::BlackColor(), TRUE);
+	DrawBox(0, 0, Game::kScreenWidth, Game::kScreenHeight, Game::BlackColor(), true);
 	SetDrawBlendMode(DX_BLENDMODE_NOBLEND, 0);
 }
 
@@ -1229,7 +1252,7 @@ bool GameScene::UpdateTutorialCard()
 
 void GameScene::DrawParrySlow()
 {
-	const float rate = parryTutorial_.GetEffectRate();
+	const float rate = (std::max)(parryTutorial_.GetEffectRate(), fightTutorial_.GetEffectRate());
 	if (rate <= 0.0f) return;
 
 	if (slowScreen_ == -1)
@@ -1241,21 +1264,21 @@ void GameScene::DrawParrySlow()
 	GetDrawScreenGraph(0, 0, Game::kScreenWidth, Game::kScreenHeight, slowScreen_);
 	GraphFilter(slowScreen_, DX_GRAPH_FILTER_MONO, 0, 0);
 	SetDrawBlendMode(DX_BLENDMODE_ALPHA, static_cast<int>(kSlowMonoAlpha * rate));
-	DrawGraph(0, 0, slowScreen_, FALSE);
+	DrawGraph(0, 0, slowScreen_, false);
 
 	//外ほど濃い枠を重ねて、四隅を暗くする
-	const int w = Game::kScreenWidth;
-	const int h = Game::kScreenHeight;
+	const int screenWidth = Game::kScreenWidth;
+	const int screenHeight = Game::kScreenHeight;
 	for (int i = 0; i < kSlowEdgeStep; ++i)
 	{
 		const int alpha = static_cast<int>(kSlowEdgeAlpha * rate * (kSlowEdgeStep - i) / kSlowEdgeStep);
-		const int in = i * kSlowEdgeWidth;
-		const int out = in + kSlowEdgeWidth;
+		const int inner = i * kSlowEdgeWidth;
+		const int outer = inner + kSlowEdgeWidth;
 		SetDrawBlendMode(DX_BLENDMODE_ALPHA, alpha);
-		DrawBox(in, in, w - in, out, Game::BlackColor(), TRUE);
-		DrawBox(in, h - out, w - in, h - in, Game::BlackColor(), TRUE);
-		DrawBox(in, out, out, h - out, Game::BlackColor(), TRUE);
-		DrawBox(w - out, out, w - in, h - out, Game::BlackColor(), TRUE);
+		DrawBox(inner, inner, screenWidth - inner, outer, Game::BlackColor(), true);
+		DrawBox(inner, screenHeight - outer, screenWidth - inner, screenHeight - inner, Game::BlackColor(), true);
+		DrawBox(inner, outer, outer, screenHeight - outer, Game::BlackColor(), true);
+		DrawBox(screenWidth - outer, outer, screenWidth - inner, screenHeight - outer, Game::BlackColor(), true);
 	}
 	SetDrawBlendMode(DX_BLENDMODE_NOBLEND, 0);
 }
@@ -1384,6 +1407,11 @@ void GameScene::NormalDraw()
 		if (!isEvent)
 		{
 			hud_.Draw(*pPlayer_);
+		}
+		else if (pPlayer_->IsFinishing())
+		{
+			//フィニッシュ中も連打の表示だけは出す
+			hud_.DrawMashPrompt();
 		}
 
 		//敵が気づきかけている・見つけた瞬間の「！」(いったん出さない。戻すときはコメントを外す)

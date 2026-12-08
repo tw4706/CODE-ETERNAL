@@ -18,6 +18,7 @@ class GameScene;
 /// </summary>
 class TitleScene :public Scene
 {
+	friend struct PlayBotAccess;	//TEMP playtest
 public:
 	TitleScene(SceneManager& sceneManager);
 	~TitleScene();

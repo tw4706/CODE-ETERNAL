@@ -16,9 +16,6 @@ namespace
 	//押されなくてもスローを終える時間(実時間)
 	constexpr float kMaxWaitTime = 3.0f;
 
-	//突きの出始めとみなすアニメーションの時間(フレーム)
-	constexpr float kThrustStartAnimTime = 1.0f;
-
 	//この距離より近い敵の突きだけを対象にする
 	constexpr float kTriggerDistance = 400.0f;
 
@@ -35,17 +32,29 @@ void ParryTutorial::Update(const std::vector<std::shared_ptr<EnemyBase>>& enemie
 	isStarted_ = false;
 	isEnded_ = false;
 
+	//今突いている敵を集め、前のフレームの分と入れ替える
+	std::vector<std::weak_ptr<EnemyBase>> prevThrusting = std::move(thrusting_);
+	thrusting_.clear();
+	for (const auto& pEnemy : enemies)
+	{
+		if (pEnemy->IsDying()) continue;
+		if (pEnemy->GetAnimationState() != Animation::AnimationState::Thrust) continue;
+		thrusting_.push_back(pEnemy);
+	}
+
 	if (!isActive_)
 	{
 		effectRate_ = (std::max)(effectRate_ - realDeltaTime / kEffectOutTime, 0.0f);
 		if (!isEnabled_ || tryCount_ >= kMaxTryCount) return;
 
 		//近くの敵の突きが出始めたらスローにする
-		for (const auto& pEnemy : enemies)
+		for (const auto& pWeak : thrusting_)
 		{
-			if (pEnemy->IsDying()) continue;
-			if (pEnemy->GetAnimationState() != Animation::AnimationState::Thrust) continue;
-			if (pEnemy->GetAnimTime() > kThrustStartAnimTime) continue;
+			auto pEnemy = pWeak.lock();
+			if (!pEnemy) continue;
+			const bool wasThrusting = std::any_of(prevThrusting.begin(), prevThrusting.end(),
+				[&](const std::weak_ptr<EnemyBase>& pPrev) { return pPrev.lock() == pEnemy; });
+			if (wasThrusting) continue;
 			if ((pEnemy->GetPos() - player.GetPos()).Length() > kTriggerDistance) continue;
 
 			isActive_ = true;

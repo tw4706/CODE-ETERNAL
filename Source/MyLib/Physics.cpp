@@ -249,8 +249,8 @@ void Physics::Exit(const std::shared_ptr<Collidable>& collidable)
 {
 	std::erase_if(collidables_, [&](const std::weak_ptr<Collidable>& registered)
 		{
-			auto p = registered.lock();
-			return !p || p == collidable;
+			auto pCollidable = registered.lock();
+			return !pCollidable || pCollidable == collidable;
 		});
 }
 
@@ -277,14 +277,14 @@ void Physics::Update()
 	std::vector<Target> targets;
 	for (const auto& registered : collidables_)
 	{
-		auto p = registered.lock();
-		if (!p || p->IsDead()) continue;
+		auto pCollidable = registered.lock();
+		if (!pCollidable || pCollidable->IsDead()) continue;
 
 		//移動コンポーネントの取得
-		auto moveComponent = p->GetComponent<MoveComponent>();
+		auto moveComponent = pCollidable->GetComponent<MoveComponent>();
 
 		//移動コンポーネントを持っていて、動かないオブジェクトでなければ移動させる
-		if (moveComponent != nullptr && !p->IsStatic())
+		if (moveComponent != nullptr && !pCollidable->IsStatic())
 		{
 			if (moveComponent->UseGravity())
 			{
@@ -294,8 +294,8 @@ void Physics::Update()
 			moveComponent->Update();
 		}
 
-		p->UpdateColliders();
-		targets.push_back({ p, p->GetColliders() });
+		pCollidable->UpdateColliders();
+		targets.push_back({ pCollidable, pCollidable->GetColliders() });
 	}
 
 	//全ペアの判定(同じオブジェクトが持つコライダー同士は判定しない)
@@ -368,10 +368,10 @@ void Physics::DebugDraw() const
 
 	for (const auto& registered : collidables_)
 	{
-		auto p = registered.lock();
-		if (!p || p->IsDead()) continue;
+		auto pCollidable = registered.lock();
+		if (!pCollidable || pCollidable->IsDead()) continue;
 
-		for (Collider* pCollider : p->GetColliders())
+		for (Collider* pCollider : pCollidable->GetColliders())
 		{
 			//無効なコライダーは描画しない
 			if (!pCollider->IsEnabled()) continue;
@@ -401,14 +401,14 @@ std::optional<Physics::HitResult> Physics::Raycast(const Vector3& start, const V
 	for (const auto& registered : collidables_)
 	{
 		//破棄されたオブジェクトは無視
-		auto p = registered.lock();
+		auto pCollidable = registered.lock();
 
 		//生存していないオブジェクトは無視
-		if (!p || p->IsDead()) continue;
+		if (!pCollidable || pCollidable->IsDead()) continue;
 
 		//無視する陣営なら判定しない
-		if (p->GetSide() == ignoreSide) continue;
-		for (Collider* pCollider : p->GetColliders())
+		if (pCollidable->GetSide() == ignoreSide) continue;
+		for (Collider* pCollider : pCollidable->GetColliders())
 		{
 			//無効なコライダーとレイキャストの対象でないコライダーは判定しない
 			if (!pCollider->IsEnabled() || !pCollider->IsRaycastTarget()) continue;
@@ -468,7 +468,7 @@ std::optional<Physics::HitResult> Physics::Raycast(const Vector3& start, const V
 			//今までのヒットより近ければ更新
 			if (!hitResult || distance < hitResult->distance)
 			{
-				hitResult = HitResult{ p.get(), resultPos, distance, pCollider };
+				hitResult = HitResult{ pCollidable.get(), resultPos, distance, pCollider };
 			}
 		}
 	}

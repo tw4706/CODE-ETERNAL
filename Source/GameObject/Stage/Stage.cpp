@@ -87,17 +87,17 @@ void Stage::PlaceCenterAt(const Vector3& target)
 	int handle = model_.GetHandle();
 
 	//現在の配置でのステージ全体の範囲を取得
-	MV1SetupReferenceMesh(handle, -1, TRUE);
+	MV1SetupReferenceMesh(handle, -1, true);
 
 	//参照用メッシュの取得(MinPositionとMaxPositionを使うため)
-	MV1_REF_POLYGONLIST refMesh = MV1GetReferenceMesh(handle, -1, TRUE);
+	MV1_REF_POLYGONLIST refMesh = MV1GetReferenceMesh(handle, -1, true);
 
 	//ステージの範囲の最小座標と最大座標
 	Vector3 minPos = refMesh.MinPosition;
 	Vector3 maxPos = refMesh.MaxPosition;
 
 	//参照用メッシュの後始末を行う
-	MV1TerminateReferenceMesh(handle, -1, TRUE);
+	MV1TerminateReferenceMesh(handle, -1, true);
 
 	//XZ平面での中心
 	Vector3 center = (minPos + maxPos) * Game::kHalf;
@@ -170,11 +170,11 @@ Vector3 Stage::GetFrameCenter(int frameIndex) const
 	int handle = model_.GetHandle();
 
 	//今の配置でのフレームの範囲を取得
-	MV1SetupReferenceMesh(handle, frameIndex, TRUE);
-	MV1_REF_POLYGONLIST refMesh = MV1GetReferenceMesh(handle, frameIndex, TRUE);
+	MV1SetupReferenceMesh(handle, frameIndex, true);
+	MV1_REF_POLYGONLIST refMesh = MV1GetReferenceMesh(handle, frameIndex, true);
 	Vector3 minPos = refMesh.MinPosition;
 	Vector3 maxPos = refMesh.MaxPosition;
-	MV1TerminateReferenceMesh(handle, frameIndex, TRUE);
+	MV1TerminateReferenceMesh(handle, frameIndex, true);
 
 	//目印は床に置いた薄い板なので、底の高さを床の高さとして使う
 	Vector3 center = (minPos + maxPos) * Game::kHalf;
@@ -189,17 +189,17 @@ void Stage::HideMaterial(const std::wstring& materialName)
 	for (int mesh = 0; mesh < MV1GetMeshNum(handle); ++mesh)
 	{
 		const TCHAR* name = MV1GetMaterialName(handle, MV1GetMeshMaterial(handle, mesh));
-		if (name && materialName == name) MV1SetMeshVisible(handle, mesh, FALSE);
+		if (name && materialName == name) MV1SetMeshVisible(handle, mesh, false);
 	}
 }
 
-void Stage::CellRectToWorld(const Cell& minCell, const Cell& maxCell, Vector3& outMin, Vector3& outMax) const
+void Stage::CellRectToWorld(const Cell& minCell, const Cell& maxCell, Vector3& minPos, Vector3& maxPos) const
 {
 	//両端のマスも含むように、半マス外側の角をワールド座標にする
 	const Vector3 corner1 = CellToWorld(minCell.x - 0.5f, minCell.y - 0.5f);
 	const Vector3 corner2 = CellToWorld(maxCell.x + 0.5f, maxCell.y + 0.5f);
 
 	//XとZをそれぞれ小さい側・大きい側に分ける
-	outMin = Vector3((std::min)(corner1.x, corner2.x), corner1.y, (std::min)(corner1.z, corner2.z));
-	outMax = Vector3((std::max)(corner1.x, corner2.x), corner1.y, (std::max)(corner1.z, corner2.z));
+	minPos = Vector3((std::min)(corner1.x, corner2.x), corner1.y, (std::min)(corner1.z, corner2.z));
+	maxPos = Vector3((std::max)(corner1.x, corner2.x), corner1.y, (std::max)(corner1.z, corner2.z));
 }

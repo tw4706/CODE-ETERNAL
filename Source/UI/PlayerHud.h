@@ -35,6 +35,11 @@ public:
 	/// <param name="player">表示するプレイヤー</param>
 	void Draw(const Player& player) const;
 
+	/// <summary>
+	/// 連打の表示を描く
+	/// </summary>
+	void DrawMashPrompt() const;
+
 private:
 	/// <summary>
 	/// HPリングの描画
@@ -81,10 +86,6 @@ private:
 	/// <param name="deltaTime">経過時間</param>
 	void UpdateMashPrompt(const MashPrompt& prompt, float deltaTime);
 
-	/// <summary>
-	/// 噛みつきやダウン中の敵への連打をうながす表示
-	/// </summary>
-	void DrawMashPrompt() const;
 private:
 
 	//フォントハンドル

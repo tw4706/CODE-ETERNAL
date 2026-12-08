@@ -15,7 +15,7 @@ public:
 	/// <param name="polyIds">通過するポリゴンのIdの列</param>
 	/// <param name="polygons">ナビメッシュを構成する全ポリゴン</param>
 	/// <returns>開始位置から目標位置までの座標のリスト</returns>
-	std::vector<Vector3> Smooth(const Vector3& start, const Vector3& goal,
+	std::vector<Vector3> Smooth(const Vector3& start, const Vector3& goal, float radius,
 		const std::vector<int>& polyIds, const std::vector<NavMeshPolygon>& polygons) const;
 
 private:
@@ -28,7 +28,7 @@ private:
 	};
 
 	//2つのポリゴンの共有辺を求める
-	bool FindSharedEdge(const NavMeshPolygon& from, const NavMeshPolygon& to, Portal& out) const;
+	bool FindSharedEdge(const NavMeshPolygon& from, const NavMeshPolygon& to, Portal& portal) const;
 
 	//ポータルの列に糸を張るように経路を作る
 	std::vector<Vector3> StringPull(const std::vector<Portal>& portals) const;

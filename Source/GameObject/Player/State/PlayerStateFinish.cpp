@@ -27,7 +27,7 @@ namespace
 	constexpr int kComboStrikeNum = 5;
 
 	//連打の表示に出す言葉
-	const wchar_t* const kMashLabel = L"斬りつけろ";
+	const wchar_t* const kMashLabel = L"連打で斬りつけろ";
 
 	//当たってから次の1回へつなげられるまでのフレーム
 	constexpr float kComboChainDelayFrame = 4.0f;

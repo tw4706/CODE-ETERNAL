@@ -41,7 +41,7 @@ public:
 
 private:
 	/// <summary>
-	/// ナビメッシュのポリゴンの同士の隣接関係を作成
+	/// ナビメッシュのポリゴンの同士の隣りあっている関係性を作成する
 	/// </summary>
 	void BuildNeighbors();
 

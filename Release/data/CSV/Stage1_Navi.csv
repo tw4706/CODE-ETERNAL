@@ -1,0 +1,4 @@
+Trigger,MinX,MinY,MaxX,MaxY,Delay,Text,Read,Style,Path
+#ナビゲーター(OPERATOR)のセリフ。書き方は Tutorial_Navi.csv と同じ,,,,,,,,,
+#声は VOICEVOX を起動して bash Tools/MakeNaviVoice.sh data/CSV/Stage1_Navi.csv で作れる,,,,,,,,,
+Zone,12,4,15,5,0,……先に潜った隊員。\n同じ目には遭わせない。,さきにもぐった、たいいん。おなじめには、あわせない。,哀しみ,data/Sound/Voice/Navi/Stage1_01.wav

@@ -381,11 +381,12 @@ void StageSelectScene::UpdateSelect()
 		return;
 	}
 
-	//カーソル移動(カメラを切り替える)
+	//カーソル移動
 	if (input.IsTriggered("up") || input.IsTriggered("down"))
 	{
 		SoundManager::GetInstance().PlaySe(SoundManager::SeType::CursorMove);
 	}
+	//上
 	if (input.IsTriggered("up"))
 	{
 		if (cursor_ == 0)
@@ -398,6 +399,7 @@ void StageSelectScene::UpdateSelect()
 			ChangeChannel(cursor_ - 1, -1);
 		}
 	}
+	//↓
 	if (input.IsTriggered("down"))
 	{
 		if (cursor_ == static_cast<int>(stages_.size()) - 1)
@@ -411,7 +413,7 @@ void StageSelectScene::UpdateSelect()
 		}
 	}
 
-	//決定(カメラが寄ってから暗転する)
+	//決定
 	if (input.IsTriggered("next"))
 	{
 		SoundManager::GetInstance().PlaySe(SoundManager::SeType::Decide);
@@ -436,10 +438,11 @@ void StageSelectScene::StartBriefing()
 	//ヒントを読み込む
 	LoadTips();
 
-	//背景用に、選んだステージの写真を読み直して白黒にする(一覧の写真はカラーのまま残す)
+	//選んだステージの写真を読み直して白黒にする
 	if (briefingBackHandle_ != -1) DeleteGraph(briefingBackHandle_);
 	const std::wstring& thumbPath = stages_[cursor_].thumbPath;
 	briefingBackHandle_ = thumbPath.empty() ? -1 : LoadGraph(thumbPath.c_str());
+
 	if (briefingBackHandle_ != -1)
 	{
 		GraphFilter(briefingBackHandle_, DX_GRAPH_FILTER_MONO, 0, 0);
@@ -458,6 +461,7 @@ void StageSelectScene::UpdateBriefing()
 		//フレームがkLeaveFrame以上になったら、GameSceneに切り替える
 		if (leaveFrame_ >= kLeaveFrame)
 		{
+			SoundManager::GetInstance().StopSe(SoundManager::SeType::TextType);
 			sceneManager_.ChangeScene(pGameScene_);
 		}
 	}
@@ -473,6 +477,7 @@ void StageSelectScene::UpdateBriefing()
 		if (input.IsTriggered("next") && leaveFrame_ == -1)
 		{
 			leaveFrame_ = 0;
+			SoundManager::GetInstance().PlaySe(SoundManager::SeType::StageStart);
 		}
 	}
 	else
@@ -678,8 +683,8 @@ void StageSelectScene::DrawLoadStatus(int alpha) const
 
 		//細いロードゲージ
 		SetDrawBlendMode(DX_BLENDMODE_ALPHA, gaugeAlpha);
-		DrawBox(left, kGaugeY, kGaugeRight, kGaugeY + kGaugeHeight, kFrameColor, TRUE);
-		DrawBox(left, kGaugeY, left + static_cast<int>(kGaugeWidth * rate), kGaugeY + kGaugeHeight, kHudColor, TRUE);
+		DrawBox(left, kGaugeY, kGaugeRight, kGaugeY + kGaugeHeight, kFrameColor, true);
+		DrawBox(left, kGaugeY, left + static_cast<int>(kGaugeWidth * rate), kGaugeY + kGaugeHeight, kHudColor, true);
 
 		//その下にLOADINGと今の段階
 		DrawStringToHandle(left, kGaugeLabelY, kLoadingText, kDimColor, labelFont_.Get());
@@ -736,7 +741,7 @@ void StageSelectScene::DrawTips(int alpha) const
 
 	//下地は薄くして、上下に細い線だけ引く
 	SetDrawBlendMode(DX_BLENDMODE_ALPHA, alpha * kTipBackAlpha / 255);
-	DrawBox(kTipLeft, kTipTop, right, kTipBottom, Game::BlackColor(), TRUE);
+	DrawBox(kTipLeft, kTipTop, right, kTipBottom, Game::BlackColor(), true);
 	SetDrawBlendMode(DX_BLENDMODE_ALPHA, alpha);
 	DrawLine(kTipLeft, kTipTop, right, kTipTop, kFrameColor);
 	DrawLine(kTipLeft, kTipBottom, right, kTipBottom, kFrameColor);
@@ -778,8 +783,8 @@ void StageSelectScene::DrawTips(int alpha) const
 
 void StageSelectScene::DrawFeed() const
 {
-	const int w = Game::kScreenWidth;
-	const int h = Game::kScreenHeight;
+	const int screenWidth = Game::kScreenWidth;
+	const int screenHeight = Game::kScreenHeight;
 	if (stages_.empty()) return;
 
 	//決定後はカメラが寄っていく
@@ -796,7 +801,7 @@ void StageSelectScene::DrawFeed() const
 	{
 		const float rate = 1.0f - static_cast<float>(panFrame_) / kPanFrame;
 		const float eased = EaseInOut(rate);
-		const float distance = w * scale;
+		const float distance = screenWidth * scale;
 		DrawView(prevCursor_, -panDir_ * distance * eased, scale);
 		DrawView(cursor_, panDir_ * distance * (1.0f - eased), scale);
 		panDarkAlpha = static_cast<int>(kPanDarkAlpha * std::sin(rate * DX_PI_F));
@@ -808,27 +813,27 @@ void StageSelectScene::DrawFeed() const
 
 	//文字が読めるように少し暗くする
 	SetDrawBlendMode(DX_BLENDMODE_ALPHA, (std::min)(kViewDarkAlpha + panDarkAlpha, 255));
-	DrawBox(0, 0, w, h, Game::BlackColor(), TRUE);
+	DrawBox(0, 0, screenWidth, screenHeight, Game::BlackColor(), true);
 	SetDrawBlendMode(DX_BLENDMODE_NOBLEND, 0);
 }
 
 void StageSelectScene::GetViewRect(float offsetX, float scale, float& left, float& top, float& width, float& height) const
 {
-	const float w = static_cast<float>(Game::kScreenWidth);
-	const float h = static_cast<float>(Game::kScreenHeight);
+	const float screenWidth = static_cast<float>(Game::kScreenWidth);
+	const float screenHeight = static_cast<float>(Game::kScreenHeight);
 
 	//ゆっくり横に振る
 	const float drift = std::sin(viewFrame_ * kViewDriftSpeed) * kViewDriftWidth;
-	width = w * scale;
-	height = h * scale;
-	left = (w - width) * Game::kHalf + drift + offsetX;
-	top = (h - height) * Game::kHalf;
+	width = screenWidth * scale;
+	height = screenHeight * scale;
+	left = (screenWidth - width) * Game::kHalf + drift + offsetX;
+	top = (screenHeight - height) * Game::kHalf;
 }
 
 void StageSelectScene::DrawView(int index, float offsetX, float scale) const
 {
-	const int w = Game::kScreenWidth;
-	const int h = Game::kScreenHeight;
+	const int screenWidth = Game::kScreenWidth;
+	const int screenHeight = Game::kScreenHeight;
 	const int thumb = thumbHandles_[index];
 
 	if (thumb != -1)
@@ -836,14 +841,14 @@ void StageSelectScene::DrawView(int index, float offsetX, float scale) const
 		float left = 0.0f, top = 0.0f, width = 0.0f, height = 0.0f;
 		GetViewRect(offsetX, scale, left, top, width, height);
 		DrawExtendGraph(static_cast<int>(left), static_cast<int>(top),
-			static_cast<int>(left + width), static_cast<int>(top + height), thumb, FALSE);
+			static_cast<int>(left + width), static_cast<int>(top + height), thumb, false);
 		return;
 	}
 
 	const int x = static_cast<int>(offsetX);
 	const int font = hudFont_.Get();
 	
-	DrawStringToHandle(CenterX(kNoSignalText, font, x, x + w), (h - kHudFontSize) / 2, kNoSignalText, kHudColor, font);
+	DrawStringToHandle(CenterX(kNoSignalText, font, x, x + screenWidth), (screenHeight - kHudFontSize) / 2, kNoSignalText, kHudColor, font);
 }
 
 void StageSelectScene::DrawCut() const
@@ -853,13 +858,13 @@ void StageSelectScene::DrawCut() const
 	//残りが多いほど濃い砂嵐にする
 	const int alpha = kCutAlpha * cutFrame_ / kCutFrame;
 	SetDrawBlendMode(DX_BLENDMODE_ALPHA, alpha);
-	DrawBox(0, 0, Game::kScreenWidth, Game::kScreenHeight, Game::BlackColor(), TRUE);
+	DrawBox(0, 0, Game::kScreenWidth, Game::kScreenHeight, Game::BlackColor(), true);
 	for (int i = 0; i < kCutLineNum; ++i)
 	{
 		const int y = GetRand(Game::kScreenHeight);
 		const int lineHeight = 1 + GetRand(kCutLineMaxHeight);
 		const int gray = GetRand(255);
-		DrawBox(0, y, Game::kScreenWidth, y + lineHeight, GetColor(gray, gray, gray), TRUE);
+		DrawBox(0, y, Game::kScreenWidth, y + lineHeight, GetColor(gray, gray, gray), true);
 	}
 	SetDrawBlendMode(DX_BLENDMODE_NOBLEND, 0);
 }
@@ -885,7 +890,7 @@ void StageSelectScene::DrawChannelList() const
 	const int bottom = kChannelTop + height;
 
 	SetDrawBlendMode(DX_BLENDMODE_ALPHA, kChannelBackAlpha);
-	DrawBox(left, kChannelTop, kChannelRight, bottom, Game::BlackColor(), TRUE);
+	DrawBox(left, kChannelTop, kChannelRight, bottom, Game::BlackColor(), true);
 	SetDrawBlendMode(DX_BLENDMODE_NOBLEND, 0);
 	DrawLine(left, kChannelTop, left, bottom, kFrameColor);
 
@@ -902,10 +907,10 @@ void StageSelectScene::DrawChannelList() const
 		//選んでいる行は色だけでなく、帯と三角の印でも示す
 		if (isSelected)
 		{
-			DrawBox(left + 1, y, kChannelRight, y + kChannelRowHeight, kSelectColor, TRUE);
+			DrawBox(left + 1, y, kChannelRight, y + kChannelRowHeight, kSelectColor, true);
 			const int markX = left + kChannelPadding;
 			const int markY = y + kChannelRowHeight / 2;
-			DrawTriangle(markX, markY - kChannelMarkSize / 2, markX, markY + kChannelMarkSize / 2, markX + kChannelMarkSize, markY, kRecColor, TRUE);
+			DrawTriangle(markX, markY - kChannelMarkSize / 2, markX, markY + kChannelMarkSize / 2, markX + kChannelMarkSize, markY, kRecColor, true);
 		}
 
 		DrawFormatStringToHandle(left + kChannelNumberX, hudY, color, hud, L"CH %02d", i + 1);
@@ -991,7 +996,7 @@ void StageSelectScene::DrawBriefing() const
 	if (briefingBackHandle_ != -1)
 	{
 		SetDrawBlendMode(DX_BLENDMODE_ALPHA, alpha);
-		DrawExtendGraph(0, 0, Game::kScreenWidth, Game::kScreenHeight, briefingBackHandle_, FALSE);
+		DrawExtendGraph(0, 0, Game::kScreenWidth, Game::kScreenHeight, briefingBackHandle_, false);
 		SetDrawBlendMode(DX_BLENDMODE_ALPHA, alpha * kBackDarkAlpha / 255);
 		DrawBox(0, 0, Game::kScreenWidth, Game::kScreenHeight, Game::BlackColor(), true);
 

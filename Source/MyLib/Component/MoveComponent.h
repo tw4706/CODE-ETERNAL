@@ -5,6 +5,9 @@
 class MoveComponent :public ComponentBase
 {
 public:
+	//èdóÕ
+	static constexpr float kGravity = 300.0f;
+
 	void Init() override {}
 	void Update() override;
 

@@ -47,6 +47,6 @@ void Fade::Draw() const
 	if (frame_ <= 0) return;
 
 	SetDrawBlendMode(DX_BLENDMODE_ALPHA, 255 * frame_ / kFadeFrame);
-	DrawBox(0, 0, Game::kScreenWidth, Game::kScreenHeight, Game::BlackColor(), TRUE);
+	DrawBox(0, 0, Game::kScreenWidth, Game::kScreenHeight, Game::BlackColor(), true);
 	SetDrawBlendMode(DX_BLENDMODE_NOBLEND, 0);
 }

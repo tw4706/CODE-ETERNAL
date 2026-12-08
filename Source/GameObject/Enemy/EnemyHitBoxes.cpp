@@ -54,9 +54,9 @@ namespace
 	CapsuleCollider* AddPartCollider(GameObject& owner, float radius)
 	{
 		auto pCollider = CreatePartCollider(radius);
-		CapsuleCollider* pRaw = pCollider.get();
+		CapsuleCollider* pPartCollider = pCollider.get();
 		owner.AddComponent(std::move(pCollider));
-		return pRaw;
+		return pPartCollider;
 	}
 }
 

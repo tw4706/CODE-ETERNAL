@@ -408,6 +408,7 @@
     <ClCompile Include="GameObject\Enemy\State\BossStateDown.cpp" />
     <ClCompile Include="GameObject\Enemy\State\BossStateFinish.cpp" />
     <ClCompile Include="GameObject\Enemy\State\BossStateGetUp.cpp" />
+    <ClCompile Include="GameObject\Enemy\State\BossStateBackJump.cpp" />
     <ClCompile Include="GameObject\Player\State\PlayerStateBossGrabbed.cpp" />
     <ClCompile Include="GameObject\Player\State\PlayerStateThrown.cpp" />
     <ClCompile Include="GameObject\Enemy\State\BossStateClaw.cpp" />
@@ -424,6 +425,9 @@
       <Filter>Scene\Game\Event</Filter>
     </ClCompile>
     <ClCompile Include="Scene\Game\Event\ParryTutorial.cpp">
+      <Filter>Scene\Game\Event</Filter>
+    </ClCompile>
+    <ClCompile Include="Scene\Game\Event\FightTutorial.cpp">
       <Filter>Scene\Game\Event</Filter>
     </ClCompile>
     <ClCompile Include="GameObject\Stage\Rubble.cpp" />
@@ -462,7 +466,9 @@
       <Filter>Debug</Filter>
     </ClCompile>
     <ClCompile Include="GameObject\Enemy\State\EnemyStateHear.cpp" />
-    <ClCompile Include="EnemyAttackManager.cpp" />
+    <ClCompile Include="GameObject\Enemy\EnemyAttackManager.cpp" />
+    <ClCompile Include="Debug\PlayBot.cpp" />
+    <ClCompile Include="GameObject\Enemy\State\BossStateStalk.cpp" />
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Main\Application.h">
@@ -834,6 +840,7 @@
     <ClInclude Include="GameObject\Enemy\State\BossStateDown.h" />
     <ClInclude Include="GameObject\Enemy\State\BossStateFinish.h" />
     <ClInclude Include="GameObject\Enemy\State\BossStateGetUp.h" />
+    <ClInclude Include="GameObject\Enemy\State\BossStateBackJump.h" />
     <ClInclude Include="GameObject\Player\State\PlayerStateBossGrabbed.h" />
     <ClInclude Include="GameObject\Player\State\PlayerStateThrown.h" />
     <ClInclude Include="GameObject\Enemy\State\BossStateClaw.h" />
@@ -854,6 +861,9 @@
       <Filter>Scene\Game\Event</Filter>
     </ClInclude>
     <ClInclude Include="Scene\Game\Event\ParryTutorial.h">
+      <Filter>Scene\Game\Event</Filter>
+    </ClInclude>
+    <ClInclude Include="Scene\Game\Event\FightTutorial.h">
       <Filter>Scene\Game\Event</Filter>
     </ClInclude>
     <ClInclude Include="GameObject\Stage\Rubble.h" />
@@ -893,6 +903,8 @@
       <Filter>Debug</Filter>
     </ClInclude>
     <ClInclude Include="GameObject\Enemy\State\EnemyStateHear.h" />
-    <ClInclude Include="EnemyAttackManager.h" />
+    <ClInclude Include="GameObject\Enemy\EnemyAttackManager.h" />
+    <ClInclude Include="Debug\PlayBot.h" />
+    <ClInclude Include="GameObject\Enemy\State\BossStateStalk.h" />
   </ItemGroup>
 </Project>

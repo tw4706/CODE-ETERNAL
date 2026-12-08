@@ -10,10 +10,13 @@
 #include "Enemy/State/BossStateDown.h"
 #include "Enemy/State/BossStateFinish.h"
 #include "Enemy/State/BossStateGetUp.h"
+#include "Enemy/State/BossStateBackJump.h"
+#include "Enemy/State/BossStateStalk.h"
 #include "Enemy/State/EnemyStateParried.h"
 #include "Player/Player.h"
 #include "Camera/PlayerCamera.h"
 #include "Stage/ThrowObject.h"
+#include "NavMesh.h"
 #include "DebugGui.h"
 #include "GameTime.h"
 #include "SoundManager.h"
@@ -46,6 +49,9 @@ namespace
 	//爪攻撃を始める距離
 	constexpr float kClawStartRange = 1000.0f;
 
+	//攻撃のクールダウン中に様子をうかがい始める距離(これより遠ければ追跡する)
+	constexpr float kStalkStartDistance = 800.0f;
+
 	//爪攻撃を始める一番近い距離
 	constexpr float kClawMinRange = 350.0f;
 
@@ -66,6 +72,9 @@ namespace
 
 	//パリィ成功時のスローの時間
 	constexpr float kParrySlowTime = 0.4f;
+
+	//後ろへ跳ぶ着地点を探す回数(1回ごとに距離を半分にする)
+	constexpr int kBackJumpTryNum = 2;
 }
 
 Oppressor::Oppressor()
@@ -102,8 +111,11 @@ void Oppressor::Init()
 	animation_.RegisterAnimName(Animation::AnimationState::BossGrabThrow, L"Oppressor|GrabThrow");
 	animation_.RegisterAnimName(Animation::AnimationState::BossFall, L"Oppressor|Fall");
 	animation_.RegisterAnimName(Animation::AnimationState::BossLand, L"Oppressor|Land");
+	animation_.RegisterAnimName(Animation::AnimationState::BossJumpLand, L"Oppressor|JumpLand");
 	animation_.RegisterAnimName(Animation::AnimationState::Knockback, L"Oppressor|KnockBack");
 	animation_.RegisterAnimName(Animation::AnimationState::KnockbackGetUp, L"Oppressor|KnockBackGetUp");
+	animation_.RegisterAnimName(Animation::AnimationState::StalkLeft, L"Oppressor|Peek_L");
+	animation_.RegisterAnimName(Animation::AnimationState::StalkRight, L"Oppressor|Peek_R");
 
 	//掴む手のフレーム
 	grabHandFrame_ = model_.SearchFrame(kGrabHandFrameName);
@@ -137,8 +149,8 @@ void Oppressor::Init()
 
 void Oppressor::OnDamage(int damage)
 {
-	//フィニッシュ中と起き上がり中は何もしない
-	if (isFinish_ || isGetUp_)return;
+	//フィニッシュ中・起き上がり中・後ろへ跳んでいる間は何もしない
+	if (isFinish_ || isGetUp_ || isBackJump_)return;
 
 	//ダウン中はスタン値を溜めない
 	if (isDown_) return;
@@ -348,7 +360,43 @@ void Oppressor::OnEndGetUp()
 {
 	isGetUp_ = false;
 
-	//起き上がったら攻撃のクールタイムを始める
+	//起き上がったら後ろへ跳ぶ
+	isBackJump_ = true;
+}
+
+bool Oppressor::FindBackJumpLandPos(float distance, Vector3& landPos) const
+{
+	//プレイヤーと反対の向き
+	Vector3 dir = GetPos() - blackboard_.lastKnownPlayerPos;
+	dir.y = 0.0f;
+	if (dir.LengthSq() < 0.0001f)
+	{
+		dir = GetForwardVec() * -1.0f;
+		dir.y = 0.0f;
+	}
+	dir = dir.Normalize();
+
+	for (int i = 0; i < kBackJumpTryNum; ++i)
+	{
+		const Vector3 pos = GetPos() + dir * distance;
+
+		//歩ける場所で、間に壁がなければそこに決める
+		const bool isWalkable = !navMesh_ || navMesh_->FindPolygonId(pos) != -1;
+		if (isWalkable && HasLineOfSight(GetPos(), pos))
+		{
+			landPos = pos;
+			return true;
+		}
+		distance *= 0.5f;
+	}
+	return false;
+}
+
+void Oppressor::OnEndBackJump()
+{
+	isBackJump_ = false;
+
+	//着地したら攻撃のクールタイムを始める
 	StartAttackCooldown();
 }
 
@@ -362,6 +410,7 @@ void Oppressor::DrawDebugBossGui()
 	if (IsDying()) phase = U8("死亡");
 	else if (isFinish_) phase = U8("フィニッシュ中");
 	else if (isGetUp_) phase = U8("起き上がり中");
+	else if (isBackJump_) phase = U8("後ろへ跳び中");
 	else if (isDown_) phase = U8("ダウン中");
 	ImGui::Text(U8("状態: %s"), phase);
 
@@ -377,7 +426,7 @@ void Oppressor::DrawDebugBossGui()
 	ImGui::SliderFloat(U8("スタン値"), &stunGauge_, 0.0f, kMaxStunGauge);
 
 	//通常時だけ押せるボタンと分ける
-	const bool isBusy = IsDying() || isFinish_ || isGetUp_;
+	const bool isBusy = IsDying() || isFinish_ || isGetUp_ || isBackJump_;
 
 	ImGui::BeginDisabled(isBusy || isDown_);
 	if (ImGui::Button(U8("ダウンさせる")))
@@ -446,6 +495,8 @@ void Oppressor::BuildBehaviorTree()
 	auto down = std::make_unique<BTSequence>();
 	auto finish = std::make_unique<BTSequence>();
 	auto getUp = std::make_unique<BTSequence>();
+	auto backJump = std::make_unique<BTSequence>();
+	auto stalk= std::make_unique<BTSequence>();
 
 	//フィニッシュ中かどうかでtrueならフィニッシュ状態に
 	finish->AddChild(std::make_unique<BTTask>(
@@ -474,6 +525,20 @@ void Oppressor::BuildBehaviorTree()
 			return BTStatus::Running;
 		}));
 	root->AddChild(std::move(getUp));
+
+	//後ろへ跳んでいるかどうかでtrueなら後ろへ跳ぶ状態に
+	backJump->AddChild(std::make_unique<BTTask>(
+		[this](EnemyAIContext& bb)
+		{
+			return isBackJump_ ? BTStatus::Success : BTStatus::Failure;
+		}));
+	backJump->AddChild(std::make_unique<BTTask>(
+		[this](EnemyAIContext& bb)
+		{
+			ChangeStateTo<BossStateBackJump>();
+			return BTStatus::Running;
+		}));
+	root->AddChild(std::move(backJump));
 
 	//ダウン中かどうかでtrueならダウン状態に
 	down->AddChild(std::make_unique<BTTask>(
@@ -527,6 +592,21 @@ void Oppressor::BuildBehaviorTree()
 			return BTStatus::Running;
 		}));
 	root->AddChild(std::move(attack));
+
+	//攻撃のクールダウン中で、一定の距離まで来ていたら様子をうかがう状態に
+	stalk->AddChild(std::make_unique<BTTask>(
+		[this](EnemyAIContext& bb)
+		{
+			return bb.isAlert && bb.attackCooldown > 0.0f && bb.distanceToPlayer < kStalkStartDistance && !bb.isPlayerGrabbed
+				? BTStatus::Success : BTStatus::Failure;
+		}));
+	stalk->AddChild(std::make_unique<BTTask>(
+		[this](EnemyAIContext& bb)
+		{
+			ChangeStateTo<BossStateStalk>();
+			return BTStatus::Running;
+		}));
+	root->AddChild(std::move(stalk));
 
 	//発見済みで見えているか,見失ってから時間がたっていないなら追跡状態に
 	chase->AddChild(std::make_unique<BTTask>(

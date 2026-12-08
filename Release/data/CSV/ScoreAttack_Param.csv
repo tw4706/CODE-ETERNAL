@@ -3,10 +3,10 @@ Key,Value,Comment
 PlayerStartX,9,プレイヤーの初期位置x(設計シートのP)
 PlayerStartY,13,プレイヤーの初期位置y(設計シートのP)
 TimeLimit,120,制限時間。スコアアタック設計シートの2:00
-HeadShotTimeBonus,2,ヘッドショットで倒したときに増える時間
-KickTimeBonus,3,蹴りで倒したときに増える時間
-KnifeTimeBonus,2,ナイフで倒したときに増える時間
-ComboTimeBonus,5,コンボが5の倍数になったときに増える時間
+HeadShotTimeBonus,1,ヘッドショットで倒したときに増える時間
+KickTimeBonus,1,蹴りで倒したときに増える時間
+KnifeTimeBonus,1,ナイフで倒したときに増える時間
+ComboTimeBonus,3,コンボが5の倍数になったときに増える時間
 SpawnSafeCells,8,プレイヤーからこのマス数以内の湧き地点(門)からは湧かせない
 RankS,10000,Sランクになるスコア
 RankA,7000,Aランクになるスコア

@@ -35,6 +35,12 @@
 
 namespace
 {
+	//片足がもう片足よりこれだけ高くなったら上がったとみなす
+	constexpr float kStepRaiseHeight = 4.0f;
+
+	//上がった足がここまで下りたら着いたとみなす
+	constexpr float kStepLandHeight = 1.5f;
+
 	/// <summary>
 	/// レイキャストの結果が敵の頭に当たっているか
 	/// </summary>
@@ -149,6 +155,12 @@ void Player::Init()
 	pDisguise_->Init();
 	pDisguise_->SetParam(param_.disguiseTime, param_.disguiseCooldown);
 
+	//足音用に足首のフレームを探す
+	leftFootFrame_ = model_.SearchFrame(L"mixamorig:LeftFoot");
+	rightFootFrame_ = model_.SearchFrame(L"mixamorig:RightFoot");
+	disguiseLeftFootFrame_ = MV1SearchFrame(pDisguise_->GetModelHandle(), L"mixamorig:LeftFoot");
+	disguiseRightFootFrame_ = MV1SearchFrame(pDisguise_->GetModelHandle(), L"mixamorig:RightFoot");
+
 	//アニメーションの初期化
 	animation_.Init(model_.GetHandle());
 
@@ -209,8 +221,8 @@ void Player::Init()
 	CreateAttackCollider();
 
 	//状態遷移の初期化
-	auto self = std::static_pointer_cast<Player>(shared_from_this());
-	ChangeState(std::make_shared<PlayerStateIdle>(self));
+	auto pSelf = std::static_pointer_cast<Player>(shared_from_this());
+	ChangeState(std::make_shared<PlayerStateIdle>(pSelf));
 }
 
 void Player::Update()
@@ -396,23 +408,57 @@ void Player::EmitNoise(float radius, NoiseBoard::NoiseType type)
 void Player::UpdateFootstep()
 {
 	Footstep next = Footstep::None;
-	if (std::dynamic_pointer_cast<PlayerStateWalk>(pCurrentState_) || std::dynamic_pointer_cast<PlayerStateZombieWalk>(pCurrentState_))
+	if (std::dynamic_pointer_cast<PlayerStateWalk>(pCurrentState_) ||
+		std::dynamic_pointer_cast<PlayerStateZombieWalk>(pCurrentState_) ||
+		std::dynamic_pointer_cast<PlayerStateZombieRun>(pCurrentState_))
 	{
 		next = Footstep::Walk;
 	}
-	else if (std::dynamic_pointer_cast<PlayerStateRun>(pCurrentState_) || std::dynamic_pointer_cast<PlayerStateZombieRun>(pCurrentState_))
+	else if (std::dynamic_pointer_cast<PlayerStateRun>(pCurrentState_))
 	{
 		next = Footstep::Run;
 	}
 
-	if (next == footstep_) return;
+	if (next != footstep_)
+	{
+		StopFootstep();
+		footstep_ = next;
+		raisedFoot_ = 0;
+	}
 
-	StopFootstep();
-	footstep_ = next;
-	if (next == Footstep::None) return;
+	//足が着いた瞬間に1歩ずつ鳴らす
+	if (footstep_ != Footstep::None) UpdateStepSound();
+}
 
-	const auto type = (next == Footstep::Walk) ? SoundManager::SeType::PlayerWalk : SoundManager::SeType::PlayerRun;
-	footstepHandle_ = SoundManager::GetInstance().PlaySeLoop(type);
+void Player::UpdateStepSound()
+{
+	const bool isZombie = IsZombieModel();
+	const int handle = isZombie ? pDisguise_->GetModelHandle() : model_.GetHandle();
+	const int leftFrame = isZombie ? disguiseLeftFootFrame_ : leftFootFrame_;
+	const int rightFrame = isZombie ? disguiseRightFootFrame_ : rightFootFrame_;
+	if (leftFrame == -1 || rightFrame == -1) return;
+
+	//左足が右足よりどれだけ高いか
+	const float diff = MV1GetFramePosition(handle, leftFrame).y - MV1GetFramePosition(handle, rightFrame).y;
+
+	//片足が上がったら覚え、下りてきたら鳴らす
+	if (raisedFoot_ == 0)
+	{
+		if (diff > kStepRaiseHeight) raisedFoot_ = 1;
+		if (diff < -kStepRaiseHeight) raisedFoot_ = -1;
+		return;
+	}
+	if (diff * raisedFoot_ > kStepLandHeight) return;
+
+	raisedFoot_ = 0;
+	if (isZombie)
+	{
+		SoundManager::GetInstance().PlaySe(SoundManager::SeType::ZombieWalk);
+	}
+	else
+	{
+		SoundManager::GetInstance().PlaySe(footstep_ == Footstep::Run ? SoundManager::SeType::PlayerRunStep : SoundManager::SeType::PlayerWalk);
+	}
 }
 
 void Player::StopFootstep()
@@ -472,6 +518,9 @@ bool Player::CanKick() const
 	//蹴っている途中と変装中は蹴れない
 	if (isKicking_ || isFinishing_|| IsZombieModel() || isActionLock_) return false;
 
+	//掴まれている間は蹴れない
+	if (IsGrabbed()) return false;
+
 	//怯ませた敵が生きていて、まだ怯んでいるか
 	auto pTarget = pTarget_.lock();
 	if (!pTarget || pTarget->IsDying() || !pTarget->IsStaggered()) return false;
@@ -487,6 +536,9 @@ bool Player::CanFinish() const
 {
 	//蹴っている途中と変装中は蹴れない
 	if (isKicking_ || isFinishing_ || IsZombieModel() || isActionLock_) return false;
+
+	//掴まれている間はフィニッシュできない
+	if (IsGrabbed()) return false;
 
 	//フィニッシュ攻撃された敵が生きていて、まだ怯んでいるか
 	auto pTarget = pFinishTarget_.lock();
@@ -596,18 +648,18 @@ void Player::UpdateKickInput()
 {
 	if (!Input::GetInstance().IsTriggered("kick")) return;
 
-	auto self = std::static_pointer_cast<Player>(shared_from_this());
+	auto pSelf = std::static_pointer_cast<Player>(shared_from_this());
 
 	//フィニッシュを優先する
 	if (CanFinish())
 	{
-		ChangeState(std::make_shared<PlayerStateFinish>(self));
+		ChangeState(std::make_shared<PlayerStateFinish>(pSelf));
 		return;
 	}
 
 	if (!CanKick()) return;
 
-	ChangeState(std::make_shared<PlayerStateKick>(self));
+	ChangeState(std::make_shared<PlayerStateKick>(pSelf));
 }
 
 void Player::UpdateParryInput()
@@ -615,8 +667,8 @@ void Player::UpdateParryInput()
 	if (!Input::GetInstance().IsTriggered("parry")) return;
 	if (!CanParry()) return;
 
-	auto self = std::static_pointer_cast<Player>(shared_from_this());
-	ChangeState(std::make_shared<PlayerStateParry>(self));
+	auto pSelf = std::static_pointer_cast<Player>(shared_from_this());
+	ChangeState(std::make_shared<PlayerStateParry>(pSelf));
 }
 
 void Player::RotateToPitch(int frameIndex, float angle)
@@ -657,9 +709,9 @@ float Player::CalcOpacityRate()
 
 	distance = std::clamp(distance, kMinOpacityDistance, kMaxOpacityDistance);
 
-	float t = (distance - kMinOpacityDistance) / (kMaxOpacityDistance - kMinOpacityDistance);
+	float distanceRate = (distance - kMinOpacityDistance) / (kMaxOpacityDistance - kMinOpacityDistance);
 
-	float rate = Vector3::Lerp(kMinOpacityRate, 1.0f, t);
+	float rate = Vector3::Lerp(kMinOpacityRate, 1.0f, distanceRate);
 
 	return rate;
 }
@@ -684,8 +736,8 @@ void Player::OnDamage(int damage)
 	//倒れたとき、掴まれているとき、変装中はのけぞらない
 	if (IsDying() || IsGrabbed() || IsZombieModel()) return;
 
-	auto self = std::static_pointer_cast<Player>(shared_from_this());
-	ChangeState(std::make_shared<PlayerStateDamage>(self));
+	auto pSelf = std::static_pointer_cast<Player>(shared_from_this());
+	ChangeState(std::make_shared<PlayerStateDamage>(pSelf));
 }
 
 void Player::OnDeath()
@@ -737,15 +789,15 @@ void Player::OnAttacked(Character& attacker)
 
 	//掴み状態に遷移(カメラの演出はステートのEnterで始める)
 	//ボスは持ち上げて投げる掴み、それ以外は噛みつき
-	auto self = std::static_pointer_cast<Player>(shared_from_this());
+	auto pSelf = std::static_pointer_cast<Player>(shared_from_this());
 	auto pEnemy = dynamic_cast<EnemyBase*>(&attacker);
 	if (pEnemy && pEnemy->IsBoss())
 	{
-		ChangeState(std::make_shared<PlayerStateBossGrabbed>(self));
+		ChangeState(std::make_shared<PlayerStateBossGrabbed>(pSelf));
 	}
 	else
 	{
-		ChangeState(std::make_shared<PlayerStateGrab>(self));
+		ChangeState(std::make_shared<PlayerStateGrab>(pSelf));
 	}
 }
 
@@ -767,14 +819,14 @@ void Player::OnBossThrown(const Vector3& dir, int damage)
 	SetPos(GetPos() + drawOffset_);
 	drawOffset_ = Vector3(0.0f, 0.0f, 0.0f);
 
-	auto self = std::static_pointer_cast<Player>(shared_from_this());
-	ChangeState(std::make_shared<PlayerStateThrown>(self, dir, damage));
+	auto pSelf = std::static_pointer_cast<Player>(shared_from_this());
+	ChangeState(std::make_shared<PlayerStateThrown>(pSelf, dir, damage));
 }
 
 void Player::DebugThrown(const Vector3& dir)
 {
-	auto self = std::static_pointer_cast<Player>(shared_from_this());
-	ChangeState(std::make_shared<PlayerStateThrown>(self, dir, 0));
+	auto pSelf = std::static_pointer_cast<Player>(shared_from_this());
+	ChangeState(std::make_shared<PlayerStateThrown>(pSelf, dir, 0));
 }
 
 void Player::Shoot()
@@ -941,6 +993,9 @@ bool Player::IsAiming()const
 	//変装中は構えられない
 	if (pDisguise_ && pDisguise_->IsZombieModel()) return false;
 
+	//入力を止めている間は構えない
+	if (isInputLock_) return false;
+
 	return Input::GetInstance().IsPressed("aim");
 }
 
@@ -978,7 +1033,7 @@ void Player::UpdateDisguise()
 	//変装の更新
 	pDisguise_->Update(GetPos());
 
-	auto self = std::static_pointer_cast<Player>(shared_from_this());
+	auto pSelf = std::static_pointer_cast<Player>(shared_from_this());
 
 	if (pDisguise_->IsStarted())
 	{
@@ -987,7 +1042,7 @@ void Player::UpdateDisguise()
 		attackHitEndTime_ = param_.zombieHitEndFrame;
 
 		//変装中のステートに切り替える
-		ChangeState(std::make_shared<PlayerStateZombieIdle>(self), true);
+		ChangeState(std::make_shared<PlayerStateZombieIdle>(pSelf), true);
 	}
 	else if (pDisguise_->IsEnded())
 	{
@@ -996,7 +1051,7 @@ void Player::UpdateDisguise()
 		attackHitEndTime_ = param_.knifeHitEndFrame;
 
 		//通常のステートに戻す
-		ChangeState(std::make_shared<PlayerStateIdle>(self), true);
+		ChangeState(std::make_shared<PlayerStateIdle>(pSelf), true);
 	}
 }
 
@@ -1017,14 +1072,14 @@ bool Player::ApplyInputLock()
 
 	StopMove();
 
-	auto self = std::static_pointer_cast<Player>(shared_from_this());
+	auto pSelf = std::static_pointer_cast<Player>(shared_from_this());
 	if (IsZombieModel())
 	{
-		ChangeState(std::make_shared<PlayerStateZombieIdle>(self));
+		ChangeState(std::make_shared<PlayerStateZombieIdle>(pSelf));
 	}
 	else
 	{
-		ChangeState(std::make_shared<PlayerStateIdle>(self));
+		ChangeState(std::make_shared<PlayerStateIdle>(pSelf));
 	}
 	return true;
 }

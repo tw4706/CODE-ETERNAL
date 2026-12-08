@@ -56,9 +56,9 @@ public:
 	/// </summary>
 	/// <param name="minCell">範囲の北西の角のマス</param>
 	/// <param name="maxCell">範囲の南東の角のマス</param>
-	/// <param name="outMin">XとZが小さい側の角(yは床の高さ)</param>
-	/// <param name="outMax">XとZが大きい側の角(yは床の高さ)</param>
-	void CellRectToWorld(const Cell& minCell, const Cell& maxCell, Vector3& outMin, Vector3& outMax) const;
+	/// <param name="minPos">XとZが小さい側の角(yは床の高さ)</param>
+	/// <param name="maxPos">XとZが大きい側の角(yは床の高さ)</param>
+	void CellRectToWorld(const Cell& minCell, const Cell& maxCell, Vector3& minPos, Vector3& maxPos) const;
 
 	/// <summary>
 	/// 目印のフレームの位置を探す(湧き地点の目印など)

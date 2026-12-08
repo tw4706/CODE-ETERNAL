@@ -9,7 +9,7 @@ ZombieRunSpeedRate,2,変装中に走るときの速さの倍率
 #射撃,,
 ShotDamage,10,弾のダメージ
 MaxAmmo,10,マガジンの弾数
-StartReserveAmmo,30,最初に持っている予備の弾数
+StartReserveAmmo,20,最初に持っている予備の弾数
 ShootRange,5000,射程(レイの長さ)
 RecoilPitchDeg,2,撃ったときにカメラが跳ね上がる角度(度)
 ReloadEndSeRate,0.75,リロードの終わりの音を鳴らすアニメーションの進み具合(0から1)
@@ -18,11 +18,11 @@ KnifeDamage,10,ナイフのダメージ
 KnifeMaxCombo,2,ナイフの最大コンボ数
 KnifeHitStartFrame,5,攻撃判定が出始めるフレーム
 KnifeHitEndFrame,15,攻撃判定が消えるフレーム
-KnifeColliderRadius,100,攻撃判定の球の半径
-KnifeColliderForward,80,攻撃判定を置く前方の距離
+KnifeColliderRadius,55,攻撃判定の球の半径
+KnifeColliderForward,100,攻撃判定を置く前方の距離
 KnifeColliderHeight,100,攻撃判定を置く高さ
 #蹴り,,
-KickDamage,30,蹴りのダメージ
+KickDamage,20,蹴りのダメージ
 KickRange,450,蹴りボタンが出る距離(怯んだ敵との水平距離)
 KickApproachSpeedRate,4,走り寄るときの速さの倍率
 KickDistance,100,この距離まで近づいたら蹴る

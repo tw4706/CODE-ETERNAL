@@ -16,4 +16,5 @@ HintFile,data/CSV/Tutorial_Hint.csv,範囲に入ったら出すヒントのCSV
 NaviFile,data/CSV/Tutorial_Navi.csv,ナビゲーターのセリフのCSV
 CardFile,data/CSV/Tutorial_Card.csv,ゲームを止めて出す説明カードのCSV
 ParryTutorial,1,1なら初めての突きで時間をほぼ止めてパリィを押させる
+FightTutorial,0,1なら初めて敵が迫ったときと初めて蹴れるときに時間をほぼ止めて戦い方を教える
 TitleCameraFile,data/CSV/Tutorial_TitleCam.csv,タイトルの監視カメラのCSV(無ければステージの四隅の上から映す)

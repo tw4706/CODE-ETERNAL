@@ -24,6 +24,7 @@
 #include "StageHint.h"
 #include "Navigator.h"
 #include "Event/ParryTutorial.h"
+#include "Event/FightTutorial.h"
 #include "Event/TutorialMovieRecorder.h"
 #include "Stage/Goal.h"
 #include "StageEndMenu.h"
@@ -48,6 +49,7 @@ class Oppressor;
 class BossWall;
 class GameScene :public Scene
 {
+	friend struct PlayBotAccess;	//TEMP playtest
 public:
 	/// <param name="carryAmmo">前のステージから持ち越す弾の合計(-1なら持ち越さない)</param>
 	GameScene(SceneManager& sceneManager, const StageInfo& stage, bool isRetry = false, int carryAmmo = -1);
@@ -345,6 +347,9 @@ private:
 
 	//初めての突きでパリィを教える
 	ParryTutorial parryTutorial_;
+
+	//初めて敵が迫ったときと蹴れるときに戦い方を教える
+	FightTutorial fightTutorial_;
 
 	//説明カードの動画を録るときにプレイヤーを動かす
 	TutorialMovieRecorder movieRecorder_;

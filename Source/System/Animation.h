@@ -42,6 +42,8 @@ public:
 		GetUp,			//起き上がり
 		Kick,			//蹴り
 		Stiffness,		//硬直
+		StalkLeft,		//様子見左
+		StalkRight,		//様子見右
 		KickApproach,
 		Charge,			//溜め
 		Thrust,			//突き
@@ -61,6 +63,7 @@ public:
 		ThrownGetUp,		//投げ飛ばされた後の起き上がり
 		BossFall,		//ボス登場の落下中
 		BossLand,		//ボス登場の着地
+		BossJumpLand,	//ボスのジャンプ後の着地(頭を上げない)
 		Knockback,		//吹っ飛びノックバック
 		KnockbackGetUp,	//吹っ飛び後の起き上がり
 		Standing		//リザルトの立ち姿

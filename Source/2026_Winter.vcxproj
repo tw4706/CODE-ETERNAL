@@ -133,6 +133,7 @@
     </Link>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <ClCompile Include="GameObject\Enemy\State\BossStateStalk.cpp" />
     <ClCompile Include="GameObject\Enemy\EnemyAttackManager.cpp" />
     <ClCompile Include="GameObject\Enemy\State\EnemyStateHear.cpp" />
     <ClCompile Include="GameObject\Stage\Rubble.cpp" />
@@ -153,6 +154,7 @@
     <ClCompile Include="GameObject\Enemy\State\BossStateClaw.cpp" />
     <ClCompile Include="GameObject\Enemy\State\BossStateFinish.cpp" />
     <ClCompile Include="GameObject\Enemy\State\BossStateGetUp.cpp" />
+    <ClCompile Include="GameObject\Enemy\State\BossStateBackJump.cpp" />
     <ClCompile Include="GameObject\Player\State\PlayerStateBossGrabbed.cpp" />
     <ClCompile Include="GameObject\Player\State\PlayerStateThrown.cpp" />
     <ClCompile Include="GameObject\Enemy\State\BossStateDown.cpp" />
@@ -216,6 +218,7 @@
     <ClCompile Include="System\EffectManager.cpp" />
     <ClCompile Include="System\SoundManager.cpp" />
     <ClCompile Include="Debug\DebugGui.cpp" />
+    <ClCompile Include="Debug\PlayBot.cpp" />
     <ClCompile Include="Debug\DebugRenderer.cpp" />
     <ClCompile Include="External\imgui\imgui.cpp" />
     <ClCompile Include="External\imgui\imgui_demo.cpp" />
@@ -256,6 +259,7 @@
     <ClCompile Include="UI\Navigator.cpp" />
     <ClCompile Include="UI\ButtonIcon.cpp" />
     <ClCompile Include="Scene\Game\Event\ParryTutorial.cpp" />
+    <ClCompile Include="Scene\Game\Event\FightTutorial.cpp" />
     <ClCompile Include="Scene\Game\Event\TutorialMovieRecorder.cpp" />
     <ClCompile Include="Scene\TutorialCardScene.cpp" />
     <ClCompile Include="Debug\CameraEventEditor.cpp" />
@@ -279,6 +283,7 @@
     <ClCompile Include="GameObject\Enemy\YariZombie.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="GameObject\Enemy\State\BossStateStalk.h" />
     <ClInclude Include="GameObject\Enemy\EnemyAttackManager.h" />
     <ClInclude Include="GameObject\Enemy\State\EnemyStateHear.h" />
     <ClInclude Include="GameObject\Stage\Rubble.h" />
@@ -300,6 +305,7 @@
     <ClInclude Include="GameObject\Enemy\State\BossStateClaw.h" />
     <ClInclude Include="GameObject\Enemy\State\BossStateFinish.h" />
     <ClInclude Include="GameObject\Enemy\State\BossStateGetUp.h" />
+    <ClInclude Include="GameObject\Enemy\State\BossStateBackJump.h" />
     <ClInclude Include="GameObject\Player\State\PlayerStateBossGrabbed.h" />
     <ClInclude Include="GameObject\Player\State\PlayerStateThrown.h" />
     <ClInclude Include="GameObject\Enemy\State\BossStateDown.h" />
@@ -352,6 +358,7 @@
     <ClInclude Include="UI\HorrorUi.h" />
     <ClInclude Include="System\Fade.h" />
     <ClInclude Include="Debug\DebugGui.h" />
+    <ClInclude Include="Debug\PlayBot.h" />
     <ClInclude Include="Debug\DebugRenderer.h" />
     <ClInclude Include="External\imgui\imconfig.h" />
     <ClInclude Include="External\imgui\imgui.h" />
@@ -419,6 +426,7 @@
     <ClInclude Include="UI\Navigator.h" />
     <ClInclude Include="UI\ButtonIcon.h" />
     <ClInclude Include="Scene\Game\Event\ParryTutorial.h" />
+    <ClInclude Include="Scene\Game\Event\FightTutorial.h" />
     <ClInclude Include="Scene\Game\Event\TutorialMovieRecorder.h" />
     <ClInclude Include="Scene\TutorialCardScene.h" />
     <ClInclude Include="Debug\CameraEventEditor.h" />

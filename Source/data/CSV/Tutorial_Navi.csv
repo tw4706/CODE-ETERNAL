@@ -1,5 +1,5 @@
 Trigger,MinX,MinY,MaxX,MaxY,Delay,Text,Read,Style,Path
-#ナビゲーター(OPERATOR)のセリフ。Trigger:Start=ステージの開始で出す(範囲は空) Zone=範囲(マス座標。両端を含む)に初めて入ったら出す Parry=初めての突きでスローになったとき Seen=変装中に走って見破られたとき。どれも1回きり,,,,,,,,,
+#ナビゲーター(OPERATOR)のセリフ。Trigger:Start=ステージの開始で出す(範囲は空) Zone=範囲(マス座標。両端を含む)に初めて入ったら出す Parry=初めての突きでスローになったとき Seen=変装中に走って見破られたとき Aim=初めて敵が迫って構えを教えるとき Kick=初めて蹴れるとき。どれも1回きり,,,,,,,,,
 #Delay:きっかけから出すまでの秒 Text:字幕(\nで改行。カンマは使えない) Read:声の読み Style:暁記ミタマの言い方(ノーマル/怒り/哀しみ/ささやき) Path:声のファイル,,,,,,,,,
 #声は VOICEVOX を起動して bash Tools/MakeNaviVoice.sh data/CSV/Tutorial_Navi.csv で作り直せる,,,,,,,,,
 Start,,,,,0.6,……映った。聞こえる？\n地上まで、わたしが誘導する。,映った。聞こえる？　地上まで、わたしが誘導する。,ノーマル,data/Sound/Voice/Navi/Tutorial_01.wav
@@ -9,3 +9,5 @@ Zone,12,10,13,12,0,変装はもう使えない。\nこの部屋は、戦うしかない。,へんそうは、
 Zone,16,6,16,7,0,よく抜けた。出口の前に槍持ちが1体。\n突きに合わせて、はじいて。,よく抜けた。出口の前に、やりもちがいったい。突きに合わせて、はじいて。,ノーマル,data/Sound/Voice/Navi/Tutorial_05.wav
 Parry,,,,,0,来る！　今、はじいて！,来る！　今、はじいて！,ノーマル,data/Sound/Voice/Navi/Tutorial_06.wav
 Seen,,,,,0,走ったでしょ。\nあいつらの前では、ゆっくり。,走ったでしょ。あいつらの前では、ゆっくり。,哀しみ,data/Sound/Voice/Navi/Tutorial_07.wav
+Aim,,,,,0,来た。構えて、頭を狙って。,きた。かまえて、あたまをねらって。,ノーマル,data/Sound/Voice/Navi/Tutorial_08.wav
+Kick,,,,,0,怯んだ！　今のうちに蹴り飛ばして。,ひるんだ！　いまのうちに、けりとばして。,ノーマル,data/Sound/Voice/Navi/Tutorial_09.wav

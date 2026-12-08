@@ -15,6 +15,7 @@ class GameScene;
 /// </summary>
 class StageSelectScene :public Scene
 {
+	friend struct PlayBotAccess;	//TEMP playtest
 public:
 	StageSelectScene(SceneManager& sceneManager);
 	~StageSelectScene();

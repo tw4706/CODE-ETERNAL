@@ -53,7 +53,7 @@ namespace
 		{ SoundManager::SeType::EmptyShot,		L"data/Sound/SE/none_bullet.mp3",	220,	1,	0.0f,	0.0f },
 		{ SoundManager::SeType::Reload,			L"data/Sound/SE/reload_start.mp3",	220,	1,	0.0f,	0.0f },
 		{ SoundManager::SeType::ReloadEnd,		L"data/Sound/SE/reload_end.mp3",	220,	1,	0.0f,	0.0f },
-		{ SoundManager::SeType::Knife,			L"data/Sound/SE/knife_attack.mp3",	220,	2,	0.0f,	0.0f },
+		{ SoundManager::SeType::Knife,			L"data/Sound/SE/knife_emptyAttack.mp3",	220,	2,	0.0f,	0.0f },
 		{ SoundManager::SeType::Kick,				L"data/Sound/SE/player_kick.mp3",	220,	2,	0.0f,	0.0f },
 		{ SoundManager::SeType::Parry,			L"data/Sound/SE/parry.mp3",			220,	1,	0.0f,	0.0f },
 		{ SoundManager::SeType::Disguise,			L"data/Sound/SE/disguise_player.mp3",	220,	1,	0.0f,	0.0f },
@@ -85,12 +85,15 @@ namespace
 		{ SoundManager::SeType::GameStart,		L"data/Sound/SE/game_start.mp3",	220,	1,	0.0f,	0.0f },
 		{ SoundManager::SeType::PlayerWalk,		L"data/Sound/SE/player_walk.mp3",	160,	1,	0.0f,	0.0f },
 		{ SoundManager::SeType::PlayerRun,		L"data/Sound/SE/player_run.mp3",	180,	1,	0.0f,	0.0f },
+		{ SoundManager::SeType::ZombieWalk,		L"data/Sound/SE/zombie_walk.mp3",	160,	2,	0.0f,	0.0f },
+		{ SoundManager::SeType::PlayerRunStep,	L"data/Sound/SE/player_walk.mp3",	210,	2,	0.0f,	0.0f },
 		{ SoundManager::SeType::EnemyPrevAttack,	L"data/Sound/SE/enemy_prevattack.mp3",	220,	3,	300.0f,	3000.0f },
 		{ SoundManager::SeType::BossDown,			L"data/Sound/SE/boss_down.mp3",	230,	1,	500.0f,	5000.0f },
 		{ SoundManager::SeType::PlayerFallGround,	L"data/Sound/SE/player_fall_ground.mp3",	220,	1,	0.0f,	0.0f },
 		{ SoundManager::SeType::FinishStrike,		L"data/Sound/SE/player_finishAttack_renda.mp3",	220,	3,	0.0f,	0.0f },
 		{ SoundManager::SeType::FinishAttack,		L"data/Sound/SE/player_finishAttack.mp3",	230,	1,	0.0f,	0.0f },
 		{ SoundManager::SeType::TimeAlert,		L"data/Sound/SE/scoreAttack_alert.mp3",	200,	1,	0.0f,	0.0f },
+		{ SoundManager::SeType::StageStart,		L"data/Sound/SE/stageSelect_decide.mp3",	220,	1,	0.0f,	0.0f },
 	};
 
 	//声の設定のCSV
@@ -99,13 +102,13 @@ namespace
 	/// <summary>
 	/// 声の種類の名前(CSVのType列)を変換する
 	/// </summary>
-	bool ToVoiceType(const std::string& str, SoundManager::VoiceType& type)
+	bool ToVoiceType(const std::string& name, SoundManager::VoiceType& type)
 	{
-		if (str == "Knife")			{ type = SoundManager::VoiceType::Knife;		return true; }
-		if (str == "Kick")			{ type = SoundManager::VoiceType::Kick;		return true; }
-		if (str == "Parry")			{ type = SoundManager::VoiceType::Parry;		return true; }
-		if (str == "Damage")		{ type = SoundManager::VoiceType::Damage;		return true; }
-		if (str == "Finish")		{ type = SoundManager::VoiceType::Finish;		return true; }
+		if (name == "Knife")			{ type = SoundManager::VoiceType::Knife;		return true; }
+		if (name == "Kick")			{ type = SoundManager::VoiceType::Kick;		return true; }
+		if (name == "Parry")			{ type = SoundManager::VoiceType::Parry;		return true; }
+		if (name == "Damage")		{ type = SoundManager::VoiceType::Damage;		return true; }
+		if (name == "Finish")		{ type = SoundManager::VoiceType::Finish;		return true; }
 
 		assert(false && "声のTypeの書き間違い");
 		return false;
@@ -360,7 +363,7 @@ void SoundManager::PlayJingle(SoundManager::BgmType type)
 
 	jingleHandle_ = it->second.handle;
 	ChangeVolumeSoundMem(static_cast<int>(it->second.volume * bgmVolumeRate_), jingleHandle_);
-	if (!isPaused_) PlaySoundMem(jingleHandle_, DX_PLAYTYPE_BACK, TRUE);
+	if (!isPaused_) PlaySoundMem(jingleHandle_, DX_PLAYTYPE_BACK, true);
 }
 
 void SoundManager::StopBgmSound()
@@ -407,7 +410,7 @@ void SoundManager::PlaySe(SoundManager::SeType type)
 
 	ChangePanSoundMem(0, handle);
 	ChangeVolumeSoundMem(static_cast<int>(it->second.volume * seVolumeRate_), handle);
-	PlaySoundMem(handle, DX_PLAYTYPE_BACK, TRUE);
+	PlaySoundMem(handle, DX_PLAYTYPE_BACK, true);
 }
 
 int SoundManager::PlaySeLoop(SoundManager::SeType type)
@@ -422,7 +425,7 @@ int SoundManager::PlaySeLoop(SoundManager::SeType type)
 
 	ChangePanSoundMem(0, handle);
 	ChangeVolumeSoundMem(static_cast<int>(it->second.volume * seVolumeRate_), handle);
-	PlaySoundMem(handle, DX_PLAYTYPE_LOOP, TRUE);
+	PlaySoundMem(handle, DX_PLAYTYPE_LOOP, true);
 	return handle;
 }
 
@@ -449,7 +452,7 @@ int SoundManager::PlaySe3D(SoundManager::SeType type, const Vector3& pos)
 	//音量と左右は同じフレームのUpdateで付ける
 	ChangePanSoundMem(0, handle);
 	ChangeVolumeSoundMem(0, handle);
-	PlaySoundMem(handle, DX_PLAYTYPE_BACK, TRUE);
+	PlaySoundMem(handle, DX_PLAYTYPE_BACK, true);
 
 	PlayingSe3D se;
 	se.handle = handle;
@@ -512,7 +515,7 @@ void SoundManager::PlayVoice(SoundManager::VoiceType type)
 	voice.hasPlayed = true;
 
 	ChangeVolumeSoundMem(static_cast<int>(voice.volume * seVolumeRate_), handle);
-	PlaySoundMem(handle, DX_PLAYTYPE_BACK, TRUE);
+	PlaySoundMem(handle, DX_PLAYTYPE_BACK, true);
 	currentVoiceHandle_ = handle;
 }
 
@@ -585,13 +588,13 @@ void SoundManager::ResumeAll()
 	//止めた位置から再生
 	if (isBgmPlaying_)
 	{
-		PlaySoundMem(bgms_[currentBgm_].handle, DX_PLAYTYPE_LOOP, FALSE);
-		if (hasSubBgm_) PlaySoundMem(bgms_[subBgm_].handle, DX_PLAYTYPE_LOOP, FALSE);
+		PlaySoundMem(bgms_[currentBgm_].handle, DX_PLAYTYPE_LOOP, false);
+		if (hasSubBgm_) PlaySoundMem(bgms_[subBgm_].handle, DX_PLAYTYPE_LOOP, false);
 	}
 
 	for (int handle : pausedSeHandles_)
 	{
-		PlaySoundMem(handle, DX_PLAYTYPE_BACK, FALSE);
+		PlaySoundMem(handle, DX_PLAYTYPE_BACK, false);
 	}
 	pausedSeHandles_.clear();
 }
@@ -668,8 +671,8 @@ void SoundManager::StartBgm(SoundManager::BgmType type, bool hasSub, SoundManage
 	//一時停止中は再開まで鳴らさない
 	if (!isPaused_)
 	{
-		PlaySoundMem(it->second.handle, DX_PLAYTYPE_LOOP, TRUE);
-		if (hasSubBgm_) PlaySoundMem(bgms_[subBgm_].handle, DX_PLAYTYPE_LOOP, TRUE);
+		PlaySoundMem(it->second.handle, DX_PLAYTYPE_LOOP, true);
+		if (hasSubBgm_) PlaySoundMem(bgms_[subBgm_].handle, DX_PLAYTYPE_LOOP, true);
 	}
 }
 

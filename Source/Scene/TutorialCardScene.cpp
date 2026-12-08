@@ -160,29 +160,29 @@ void TutorialCardScene::Draw()
 
 	//後ろのゲームを暗くする
 	SetDrawBlendMode(DX_BLENDMODE_ALPHA, static_cast<int>(kBackDarkAlpha * rate));
-	DrawBox(0, 0, Game::kScreenWidth, Game::kScreenHeight, Game::BlackColor(), TRUE);
+	DrawBox(0, 0, Game::kScreenWidth, Game::kScreenHeight, Game::BlackColor(), true);
 
 	//カード
 	const int left = (Game::kScreenWidth - kCardWidth) / 2;
 	const int top = (Game::kScreenHeight - kCardHeight) / 2;
 	SetDrawBlendMode(DX_BLENDMODE_ALPHA, static_cast<int>(kCardAlpha * rate));
-	DrawBox(left, top, left + kCardWidth, top + kCardHeight, kCardColor, TRUE);
+	DrawBox(left, top, left + kCardWidth, top + kCardHeight, kCardColor, true);
 	SetDrawBlendMode(DX_BLENDMODE_ALPHA, alpha);
-	DrawBox(left, top, left + kAccentWidth, top + kCardHeight, kAccentColor, TRUE);
+	DrawBox(left, top, left + kAccentWidth, top + kCardHeight, kAccentColor, true);
 
 	//左に動画
 	const int movieLeft = left + kPadding;
 	const int movieTop = top + (kCardHeight - kMovieHeight) / 2;
 	if (movieHandle_ != -1)
 	{
-		DrawExtendGraph(movieLeft, movieTop, movieLeft + kMovieWidth, movieTop + kMovieHeight, movieHandle_, FALSE);
+		DrawExtendGraph(movieLeft, movieTop, movieLeft + kMovieWidth, movieTop + kMovieHeight, movieHandle_, false);
 	}
 	else
 	{
 		DrawNoSignal(movieLeft, movieTop, kMovieWidth, kMovieHeight);
 	}
 	SetDrawBlendMode(DX_BLENDMODE_ALPHA, alpha);
-	DrawBox(movieLeft, movieTop, movieLeft + kMovieWidth, movieTop + kMovieHeight, kDimColor, FALSE);
+	DrawBox(movieLeft, movieTop, movieLeft + kMovieWidth, movieTop + kMovieHeight, kDimColor, false);
 
 	//右に札とページ・ボタンと名前・説明
 	const int textLeft = movieLeft + kMovieWidth + kPadding;
@@ -255,7 +255,7 @@ void TutorialCardScene::ReleaseMovie()
 void TutorialCardScene::DrawNoSignal(int left, int top, int width, int height) const
 {
 	SetDrawBlendMode(DX_BLENDMODE_ALPHA, 255);
-	DrawBox(left, top, left + width, top + height, Game::BlackColor(), TRUE);
+	DrawBox(left, top, left + width, top + height, Game::BlackColor(), true);
 
 	//横線をばらばらに流して砂嵐にする
 	SetDrawBlendMode(DX_BLENDMODE_ALPHA, kNoiseLineAlpha);

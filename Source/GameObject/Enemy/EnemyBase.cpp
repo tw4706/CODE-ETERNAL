@@ -5,6 +5,7 @@
 #include "DebugGui.h"
 #include "NavMesh.h"
 #include "GameTime.h"
+#include "Easing.h"
 #include "NoiseBoard.h"
 #include "SoundManager.h"
 #include "Player/Player.h"
@@ -52,8 +53,11 @@ namespace
 	constexpr float kBiteMaxLift = 40.0f;
 	constexpr float kBiteMinLift = -20.0f;
 
-	//描画位置のずれを目標に近づける割合
-	constexpr float kBiteOffsetLerpRate = 0.2f;
+	//目標に寄せる時間
+	constexpr float kBiteLiftTime = 0.3f;
+
+	//目標から離す時間
+	constexpr float kBiteLiftBackTime = 0.5f;
 
 	//音を探す強さ
 	constexpr float kSeachThreshold = 0.5f;
@@ -83,7 +87,7 @@ namespace
 	constexpr float kAlertDotSpace = 4.0f;
 	constexpr float kAlertOutline = 2.0f;
 
-	//気づきかけているときの「！」の中身の濃さ(0から255)
+	//気づきかけているときの！の中身の濃さ
 	constexpr int kAlertBackAlpha = 140;
 
 #ifdef _DEBUG
@@ -153,7 +157,7 @@ namespace
 
 EnemyBase::EnemyBase()
 {
-	blackboard_.self = this;
+	blackboard_.pSelf = this;
 }
 
 EnemyBase::~EnemyBase()
@@ -214,14 +218,20 @@ void EnemyBase::Update()
 	if (!IsDying())
 	{
 		UpdateBlackboard(deltaTime);
+
+		//気づいていない状態の適用
 		ApplyDormant();
+
+		//デバッグ用の怠惰状態の適用
 		ApplyDebugIdle(deltaTime);
 
+		//ビヘイビアツリーの実行
 		if (pRootNode_)
 		{
 			pRootNode_->Execute(blackboard_);
 		}
 
+		//うめき声の更新
 		UpdateGroan(deltaTime);
 	}
 
@@ -262,14 +272,35 @@ Vector3 EnemyBase::GetNeckPos() const
 
 void EnemyBase::UpdateBiteOffset()
 {
-	//掴んでいないときは、足が埋まらないようにモデルを上げるだけ
+	//通常のずれ(足が埋まらないようにモデルを上げるだけ)
 	Vector3 targetOffset = { 0.0f,param_.modelOffsetY,0.0f };
 
 	//自分がプレイヤーを掴んでいる間だけずらす
 	auto pPlayer = blackboard_.targetPlayer.lock();
 	const int headFrame = hitBoxes_.GetHeadFrame();
+
+	//掴んでいるかどうかの判定
+	const bool isGrab = pPlayer && pPlayer->GetGrabber().get() == this;
+
+	//掴んでいれば増やす、そうでなければ減らす
+	if (isGrab)
+	{
+		biteRate_ += GameTime::GetDeltaTime() / kBiteLiftTime;
+	}
+	else
+	{
+		biteRate_ -= GameTime::GetDeltaTime() / kBiteLiftBackTime;
+	}
+	biteRate_ = std::clamp(biteRate_, 0.0f, 1.0f);
+
+	//戻り切ったら噛みつき中のずれも通常に戻す
+	if (biteRate_ <= 0.0f)
+	{
+		biteOffset_ = targetOffset;
+	}
+
 	//ボスは手で掴んで持ち上げるので頭は寄せない
-	if (!IsBoss() && pPlayer && pPlayer->GetGrabber().get() == this && headFrame != -1)
+	if (!IsBoss() && isGrab && headFrame != -1)
 	{
 		//今の頭の位置(前のフレームで足したずれは除く)
 		Vector3 head = Vector3(MV1GetFramePosition(model_.GetHandle(), headFrame)) - drawOffset_;
@@ -277,20 +308,24 @@ void EnemyBase::UpdateBiteOffset()
 		//プレイヤーから敵への水平な向き
 		Vector3 dir = GetPos() - pPlayer->GetPos();
 		dir.y = 0.0f;
+
 		if (dir.LengthSq() > 0.0001f)
 		{
 			//頭をプレイヤーの首の正面に置くためのずれ
 			Vector3 goal = pPlayer->GetNeckPos() + dir.Normalize() * kBiteHeadDistance;
-			targetOffset = goal - head;
-			targetOffset.y = std::clamp(targetOffset.y, kBiteMinLift, kBiteMaxLift);
+			biteOffset_ = goal - head;
+
+			//上下にずらす量を範囲内に収める
+			biteOffset_.y = std::clamp(biteOffset_.y, kBiteMinLift, kBiteMaxLift);
 		}
 	}
 
-	//溶けた分だけ床に沈める
-	targetOffset.y -= meltSink_;
+	//掴み始めと離したときに急に動かないよう、イージングをかけて補間する
+	const float rate = Easing::InOutCubic(biteRate_);
+	drawOffset_ = Vector3::Lerp(targetOffset, biteOffset_, rate);
 
-	//掴み始めと離したときに急に動かないよう補間する
-	drawOffset_ = Vector3::Lerp(drawOffset_, targetOffset, kBiteOffsetLerpRate);
+	//溶けた分だけ床に沈める
+	drawOffset_.y -= meltSink_;
 }
 
 void EnemyBase::SetMelt(float darkRate, float sinkDepth, float fadeRate)
@@ -405,7 +440,7 @@ Vector3 EnemyBase::GuessNoisePos(const Vector3& hearPos) const
 {
 	//音までの距離が遠いほど大きくずれる
 	const float distance = (hearPos - GetPos()).Length();
-	const float errorMax = (std::min)(distance*kHeardPosRate, kHeardPosMax);
+	const float errorMax = (std::min)(distance * kHeardPosRate, kHeardPosMax);
 
 	//横の向きと長さをランダムに決定
 	const float angle = GetRand(1000) / 1000.0f * DX_TWO_PI_F;
@@ -415,7 +450,7 @@ Vector3 EnemyBase::GuessNoisePos(const Vector3& hearPos) const
 	auto finalHearPos = hearPos + Vector3(std::cos(angle), 0.0f, std::sin(angle)) * length;
 
 	//ナビメッシュがあるかつその地点が歩けない場合は聞こえた位置まで行く
-	if (navMesh_&&navMesh_->FindPolygonId(finalHearPos) == -1)return hearPos;
+	if (navMesh_ && navMesh_->FindPolygonId(finalHearPos) == -1)return hearPos;
 
 	return finalHearPos;
 }
@@ -852,7 +887,7 @@ void EnemyBase::RequestPath(const Vector3& goalPos)
 	if (polyIds.empty())return;
 
 	//曲がり角だけを通る経路
-	std::vector<Vector3> path = funnel_.Smooth(GetPos(), goalPos, polyIds, navMesh_->GetPolygons());
+	std::vector<Vector3> path = funnel_.Smooth(GetPos(), goalPos, param_.colliderRadius + 10.0f, polyIds, navMesh_->GetPolygons());
 
 	//先頭は現在地なので除く
 	if (path.size() >= 2)
@@ -886,15 +921,15 @@ void EnemyBase::MoveToTarget(const Vector3& targetPos)
 	Vector3 targetVel = dir * GetMoveSpeed();
 
 	//補間の割合のために0.0f～1.0fの間にクランプ
-	float t = deltaTime * param_.moveLerpRate;
-	t = std::clamp(t, 0.0f, 1.0f);
+	float lerpRate = deltaTime * param_.moveLerpRate;
+	lerpRate = std::clamp(lerpRate, 0.0f, 1.0f);
 
 	//現在の速度
 	Vector3 velocity = pMove->GetVelocity();
 	Vector3 currentVel = velocity;
 
 	//補間
-	currentVel = Vector3::Lerp(currentVel, targetVel, t);
+	currentVel = Vector3::Lerp(currentVel, targetVel, lerpRate);
 
 	currentVel.y = velocity.y;
 
@@ -1384,25 +1419,25 @@ void EnemyBase::DrawAlertMarker() const
 	SetDrawBlendMode(DX_BLENDMODE_ALPHA, static_cast<int>(255 * alphaRate));
 
 	//黒いふち
-	DrawBoxAA(x - halfWidth - kAlertOutline, barTop - kAlertOutline, x + halfWidth + kAlertOutline, barBottom + kAlertOutline, black, TRUE);
-	DrawCircleAA(x, dotY, dotRadius + kAlertOutline, 16, black, TRUE);
+	DrawBoxAA(x - halfWidth - kAlertOutline, barTop - kAlertOutline, x + halfWidth + kAlertOutline, barBottom + kAlertOutline, black, true);
+	DrawCircleAA(x, dotY, dotRadius + kAlertOutline, 16, black, true);
 
 	if (isFound)
 	{
 		//見つけた瞬間は赤で塗りつぶす
-		DrawBoxAA(x - halfWidth, barTop, x + halfWidth, barBottom, foundColor, TRUE);
-		DrawCircleAA(x, dotY, dotRadius, 16, foundColor, TRUE);
+		DrawBoxAA(x - halfWidth, barTop, x + halfWidth, barBottom, foundColor, true);
+		DrawCircleAA(x, dotY, dotRadius, 16, foundColor, true);
 	}
 	else
 	{
 		//気づきかけているときは、発見ゲージの分だけ棒を下から塗っていく
 		SetDrawBlendMode(DX_BLENDMODE_ALPHA, kAlertBackAlpha);
-		DrawBoxAA(x - halfWidth, barTop, x + halfWidth, barBottom, black, TRUE);
+		DrawBoxAA(x - halfWidth, barTop, x + halfWidth, barBottom, black, true);
 		SetDrawBlendMode(DX_BLENDMODE_NOBLEND, 0);
 
 		const float fillTop = barBottom - barHeight * (std::min)(gauge, 1.0f);
-		DrawBoxAA(x - halfWidth, fillTop, x + halfWidth, barBottom, gaugeColor, TRUE);
-		DrawCircleAA(x, dotY, dotRadius, 16, gaugeColor, TRUE);
+		DrawBoxAA(x - halfWidth, fillTop, x + halfWidth, barBottom, gaugeColor, true);
+		DrawCircleAA(x, dotY, dotRadius, 16, gaugeColor, true);
 	}
 
 	SetDrawBlendMode(DX_BLENDMODE_NOBLEND, 0);

@@ -26,7 +26,7 @@ Vector3 HitCheck::ClosestPointOnSegment(const Vector3& point, const Vector3& seg
 }
 
 void HitCheck::ClosestPointsSegmentSegment(const Vector3& a0, const Vector3& a1, const Vector3& b0, const Vector3& b1,
-	Vector3& outA, Vector3& outB)
+	Vector3& closestA, Vector3& closestB)
 {
 	Vector3 d1 = a1 - a0;	//線分Aの向き
 	Vector3 d2 = b1 - b0;	//線分Bの向き
@@ -38,24 +38,24 @@ void HitCheck::ClosestPointsSegmentSegment(const Vector3& a0, const Vector3& a1,
 	//両方とも点の場合はそれぞれの始点
 	if (a < kEpsilon && e < kEpsilon)
 	{
-		outA = a0;
-		outB = b0;
+		closestA = a0;
+		closestB = b0;
 		return;
 	}
 
 	//Aだけ点の場合
 	if (a < kEpsilon)
 	{
-		outA = a0;
-		outB = ClosestPointOnSegment(a0, b0, b1);
+		closestA = a0;
+		closestB = ClosestPointOnSegment(a0, b0, b1);
 		return;
 	}
 
 	//Bだけ点の場合
 	if (e < kEpsilon)
 	{
-		outA = ClosestPointOnSegment(b0, a0, a1);
-		outB = b0;
+		closestA = ClosestPointOnSegment(b0, a0, a1);
+		closestB = b0;
 		return;
 	}
 
@@ -95,8 +95,8 @@ void HitCheck::ClosestPointsSegmentSegment(const Vector3& a0, const Vector3& a1,
 	}
 
 	//線分上の2点 P(s) と Q(t)
-	outA = a0 + d1 * s;
-	outB = b0 + d2 * t;
+	closestA = a0 + d1 * s;
+	closestB = b0 + d2 * t;
 }
 
 std::optional<Vector3> HitCheck::SegmentCapsule(const Vector3& segStart, const Vector3& segEnd, const Vector3& capA, const Vector3& capB, float capRadius)

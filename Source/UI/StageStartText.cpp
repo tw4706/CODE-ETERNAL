@@ -94,9 +94,9 @@ void StageStartText::Draw() const
 	}
 
 	//1•¶Žš‚¸‚Â’u‚­
-	const int len = static_cast<int>(wcslen(kText));
+	const int textLength = static_cast<int>(wcslen(kText));
 	float x = centerX - halfWidth;
-	for (int i = 0; i < len; ++i)
+	for (int i = 0; i < textLength; ++i)
 	{
 		const wchar_t ch[2] = { kText[i], L'\0' };
 		const int charWidth = GetDrawStringWidthToHandle(ch, 1, font);

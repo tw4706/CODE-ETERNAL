@@ -58,11 +58,11 @@ namespace
 	}
 }
 
-StageHint::ClearType StageHint::ToClearType(const std::string& str)
+StageHint::ClearType StageHint::ToClearType(const std::string& name)
 {
-	if (str.empty() || str == "Leave") return ClearType::Leave;
-	if (str == "Disguise") return ClearType::Disguise;
-	if (str == "Kill") return ClearType::Kill;
+	if (name.empty() || name == "Leave") return ClearType::Leave;
+	if (name == "Disguise") return ClearType::Disguise;
+	if (name == "Kill") return ClearType::Kill;
 
 	//èëÇ´ä‘à·Ç¢Ç…ãCïtÇØÇÈÇÊÇ§é~ÇﬂÇÈ
 	assert(false && "ClearÇÕLeave/Disguise/KillÇ≈èëÇ¢ÇƒÇ≠ÇæÇ≥Ç¢");
@@ -156,9 +156,9 @@ void StageHint::DrawList(const Zone& zone, float alphaRate) const
 	//îwåiÇ∆ç∂ÇÃêFÇÃë—
 	const unsigned int accent = zone.isCleared ? kClearColor : kAccentColor;
 	SetDrawBlendMode(DX_BLENDMODE_ALPHA, static_cast<int>(kBackAlpha * alphaRate));
-	DrawBox(kListLeft, kListTop, kListLeft + width, kListTop + height, Game::BlackColor(), TRUE);
+	DrawBox(kListLeft, kListTop, kListLeft + width, kListTop + height, Game::BlackColor(), true);
 	SetDrawBlendMode(DX_BLENDMODE_ALPHA, alpha);
-	DrawBox(kListLeft, kListTop, kListLeft + kAccentWidth, kListTop + height, accent, TRUE);
+	DrawBox(kListLeft, kListTop, kListLeft + kAccentWidth, kListTop + height, accent, true);
 
 	//å©èoÇµ
 	const int x = kListLeft + kPaddingX;
@@ -196,7 +196,7 @@ void StageHint::DrawPrompt() const
 	//å„ÇÎÇÃë—
 	SetDrawBlendMode(DX_BLENDMODE_ALPHA, kPromptShadeAlpha);
 	DrawBox(left - kPromptShadeExtend, kPromptCenterY - kPromptShadeHalfHeight,
-		left + totalWidth + kPromptShadeExtend, kPromptCenterY + kPromptShadeHalfHeight, Game::BlackColor(), TRUE);
+		left + totalWidth + kPromptShadeExtend, kPromptCenterY + kPromptShadeHalfHeight, Game::BlackColor(), true);
 
 	ButtonIcon::Draw(left, kPromptCenterY, promptButton_, 255, buttonFont, kButtonFontSize, ButtonIcon::Style::Solid);
 	SetDrawBlendMode(DX_BLENDMODE_ALPHA, 255);

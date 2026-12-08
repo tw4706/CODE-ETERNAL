@@ -10,10 +10,10 @@ namespace
 	/// <summary>
 	/// 巡回の仕方の文字列を変換する
 	/// </summary>
-	EnemyBase::EnemyPatrolState ToPatrolState(const std::string& str)
+	EnemyBase::EnemyPatrolState ToPatrolState(const std::string& name)
 	{
-		if (str == "Orbit") return EnemyBase::EnemyPatrolState::Orbit;
-		if (str == "Return") return EnemyBase::EnemyPatrolState::Return;
+		if (name == "Orbit") return EnemyBase::EnemyPatrolState::Orbit;
+		if (name == "Return") return EnemyBase::EnemyPatrolState::Return;
 
 		//書き間違いに気付けるよう止める
 		assert(false && "PatrolStateはOrbitかReturnで書いてください");
@@ -23,12 +23,12 @@ namespace
 	/// <summary>
 	/// 向きの文字列を1マス分の向きに変換する
 	/// </summary>
-	Cell ToFacing(const std::string& str)
+	Cell ToFacing(const std::string& name)
 	{
-		if (str == "East") return { 1.0f, 0.0f };
-		if (str == "West") return { -1.0f, 0.0f };
-		if (str == "South") return { 0.0f, 1.0f };
-		if (str == "North") return { 0.0f, -1.0f };
+		if (name == "East") return { 1.0f, 0.0f };
+		if (name == "West") return { -1.0f, 0.0f };
+		if (name == "South") return { 0.0f, 1.0f };
+		if (name == "North") return { 0.0f, -1.0f };
 
 		//書き間違いに気付けるよう止める
 		assert(false && "FacingはEast/West/South/Northで書いてください");
@@ -117,15 +117,15 @@ namespace
 	std::wstring ToMultiLine(const std::wstring& text)
 	{
 		std::wstring result;
-		for (size_t c = 0; c < text.size(); ++c)
+		for (size_t i = 0; i < text.size(); ++i)
 		{
-			if (text[c] == L'\\' && c + 1 < text.size() && text[c + 1] == L'n')
+			if (text[i] == L'\\' && i + 1 < text.size() && text[i + 1] == L'n')
 			{
 				result += L'\n';
-				++c;
+				++i;
 				continue;
 			}
-			result += text[c];
+			result += text[i];
 		}
 		return result;
 	}
@@ -516,6 +516,12 @@ StageData LoadStageData(const StageInfo& stage)
 	if (const CSV::Row* pRow = CSV::FindRow(param, "ParryTutorial"))
 	{
 		data.hasParryTutorial = CSV::ToFloat(CSV::GetCell(*pRow, 1)) != 0.0f;
+	}
+
+	//戦い方を教えるステージだけ書く
+	if (const CSV::Row* pRow = CSV::FindRow(param, "FightTutorial"))
+	{
+		data.hasFightTutorial = CSV::ToFloat(CSV::GetCell(*pRow, 1)) != 0.0f;
 	}
 
 	//タイトルの監視カメラはあるステージだけ書く

@@ -11,6 +11,7 @@
 #include "EffectManager.h"
 #include "SoundManager.h"
 #include "MovieCapture.h"
+#include "PlayBot.h"	//TEMP playtest
 #include "Game/GameScene.h"
 #include "Stage/StageData.h"
 #include<algorithm>
@@ -35,7 +36,7 @@ namespace
 
 		//タイトルバーと枠の大きさ
 		RECT frame = { 0, 0, Game::kScreenWidth, Game::kScreenHeight };
-		AdjustWindowRect(&frame, WS_OVERLAPPEDWINDOW, FALSE);
+		AdjustWindowRect(&frame, WS_OVERLAPPEDWINDOW, false);
 		const int frameW = (frame.right - frame.left) - Game::kScreenWidth;
 		const int frameH = (frame.bottom - frame.top) - Game::kScreenHeight;
 
@@ -64,6 +65,10 @@ bool Application::Init()
 {
 	//ウィンドウモード設定
 	ChangeWindowMode(true);
+
+	//TEMP playtest
+	PlayBot::ParseCommandLine();
+	if (PlayBot::IsEnabled()) { SetWaitVSyncFlag(false); SetAlwaysRunFlag(true); }
 
 	//ウィンドウのタイトル変更
 	SetMainWindowText(L"CODE:ETERNAL");
@@ -158,11 +163,12 @@ void Application::Run()
 			break;
 		}
 		Input::GetInstance().SetVirtualEnabled(true);
-		SetAlwaysRunFlag(TRUE);
+		SetAlwaysRunFlag(true);
 	}
 	else
 	{
 		sceneManager.ChangeScene(std::make_shared<TitleScene>(sceneManager));
+		if (PlayBot::IsEnabled()) Input::GetInstance().SetVirtualEnabled(true);	//TEMP playtest
 	}
 
 #ifdef _DEBUG
@@ -184,6 +190,7 @@ void Application::Run()
 		DebugGui::BeginFrame();
 
 		sceneManager.Update();
+		PlayBot::Update(sceneManager);	//TEMP playtest
 		SoundManager::GetInstance().Update();
 		Effekseer_Sync3DSetting();
 		UpdateEffekseer3D();
@@ -194,6 +201,8 @@ void Application::Run()
 		//動画を録るときは、デバッグの表示を描く前に画面を保存する
 		MovieCapture::CaptureFrame();
 		if (MovieCapture::IsFinished()) break;
+		PlayBot::AfterDraw();	//TEMP playtest
+		if (PlayBot::IsFinished()) break;	//TEMP playtest
 
 		//FPSの表示
 #ifdef _DEBUG
@@ -209,9 +218,10 @@ void Application::Run()
 
 		//画面に反映
 		ScreenFlip();
+		PlayBot::ReportFrameTime((GetNowHiPerformanceCount() - start) / 1000.0);	//TEMP playtest
 
 		//ゲーム速度がどのPCでも同じスピードになる
-		while (GetNowHiPerformanceCount() - start < 16667)
+		while (!PlayBot::IsEnabled() && GetNowHiPerformanceCount() - start < 16667)
 		{
 
 		}
@@ -245,6 +255,7 @@ void Application::UpdateScreenMode()
 void Application::Terminate()
 {
 	//メモリの開放
+	PlayBot::Terminate();	//TEMP playtest
 	DebugGui::Terminate();
 	EffectManager::GetInstance().Release();
 	Effkseer_End();

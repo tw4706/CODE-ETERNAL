@@ -2,9 +2,9 @@
 #include "GameObject.h"
 #include "DebugRenderer.h"
 
-SphereCollider::SphereCollider(float r, const Vector3& centerOffset):
+SphereCollider::SphereCollider(float radius, const Vector3& centerOffset):
 	Collider(ColliderType::Sphere),
-	radius_(r),
+	radius_(radius),
 	useWorldPos_(false),
 	centerOffset_(centerOffset)
 {

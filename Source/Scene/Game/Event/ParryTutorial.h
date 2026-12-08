@@ -65,4 +65,7 @@ private:
 
 	//“Ë‚¢‚Ä‚«‚Ä‚¢‚é“G
 	std::weak_ptr<EnemyBase> pTarget_;
+
+	//“Ë‚¢‚Ä‚¢‚é“G
+	std::vector<std::weak_ptr<EnemyBase>> thrusting_;
 };

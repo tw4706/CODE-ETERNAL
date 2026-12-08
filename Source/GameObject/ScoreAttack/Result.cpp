@@ -225,7 +225,7 @@ void Result::Init(const RankBorder& rankBorder)
 	//プレイヤーのモデルを描く透明つきの画面
 	if (modelScreen_ == -1)
 	{
-		modelScreen_ = MakeScreen(kModelScreenWidth, Game::kScreenHeight, TRUE);
+		modelScreen_ = MakeScreen(kModelScreenWidth, Game::kScreenHeight, true);
 	}
 
 	for (int i = 0; i < static_cast<int>(Rank::None); ++i)
@@ -324,10 +324,10 @@ void Result::Draw()
 	CaptureBackground();
 	if (backHandle_ != -1)
 	{
-		DrawGraph(0, 0, backHandle_, FALSE);
+		DrawGraph(0, 0, backHandle_, false);
 	}
 	SetDrawBlendMode(DX_BLENDMODE_ALPHA, kBackDarkAlpha);
-	DrawBox(0, 0, Game::kScreenWidth, Game::kScreenHeight, Game::BlackColor(), TRUE);
+	DrawBox(0, 0, Game::kScreenWidth, Game::kScreenHeight, Game::BlackColor(), true);
 	SetDrawBlendMode(DX_BLENDMODE_NOBLEND, 0);
 
 	//左のプレイヤー
@@ -337,7 +337,7 @@ void Result::Draw()
 	const int centerX = (kTableLeft + kTableRight) / 2;
 	const wchar_t* subTitle = isTimeUp_ ? kTimeUpText : kGameOverText;
 	DrawStringToHandle(centerX - GetWidth(subTitle, labelFontHandle_.Get()) / 2, kSubTitleY, subTitle, kRedColor, labelFontHandle_.Get());
-	DrawRotaGraph(centerX, kTitleCenterY, 1.0, 0.0, titleHandle_, TRUE);
+	DrawRotaGraph(centerX, kTitleCenterY, 1.0, 0.0, titleHandle_, true);
 
 	DrawTable();
 	DrawRank();
@@ -409,7 +409,7 @@ void Result::DrawTable() const
 			int labelW = 0;
 			int labelH = 0;
 			LabelImage::GetSize(row.labelHandle, &labelW, &labelH);
-			DrawGraph(kLabelX + slide, middle - labelH / 2, row.labelHandle, TRUE);
+			DrawGraph(kLabelX + slide, middle - labelH / 2, row.labelHandle, true);
 		}
 		else
 		{
@@ -448,7 +448,7 @@ void Result::DrawTable() const
 					const float tagCenterY = static_cast<float>(bottom + kNewRecordImageGap) + tagH * 0.5f;
 					const int prevDrawMode = GetDrawMode();
 					SetDrawMode(DX_DRAWMODE_BILINEAR);
-					DrawRotaGraphF(tagCenterX, tagCenterY, tagScale, 0.0, newRecordHandle_, TRUE);
+					DrawRotaGraphF(tagCenterX, tagCenterY, tagScale, 0.0, newRecordHandle_, true);
 					SetDrawMode(prevDrawMode);
 				}
 				else
@@ -493,7 +493,7 @@ void Result::DrawRank() const
 	SetDrawBlendMode(DX_BLENDMODE_ALPHA, alpha);
 	if (rankLabelHandle_ != -1)
 	{
-		DrawRotaGraph(centerX, kRankLabelY + kLabelFontSize / 2, 1.0, 0.0, rankLabelHandle_, TRUE);
+		DrawRotaGraph(centerX, kRankLabelY + kLabelFontSize / 2, 1.0, 0.0, rankLabelHandle_, true);
 	}
 	else
 	{
@@ -505,7 +505,7 @@ void Result::DrawRank() const
 	const int prevDrawMode = GetDrawMode();
 	SetDrawMode(DX_DRAWMODE_BILINEAR);
 	SetDrawBlendMode(DX_BLENDMODE_ALPHA, alpha);
-	DrawRotaGraphF(kRankCenterX, kRankCenterY, scale, 0.0, rankHandle, TRUE);
+	DrawRotaGraphF(kRankCenterX, kRankCenterY, scale, 0.0, rankHandle, true);
 	SetDrawMode(prevDrawMode);
 
 	SetDrawBlendMode(DX_BLENDMODE_NOBLEND, 0);
@@ -523,9 +523,9 @@ void Result::DrawPlayerModel() const
 	//専用の画面に描く
 	SetDrawScreen(modelScreen_);
 	ClearDrawScreen();
-	SetUseZBuffer3D(TRUE);
-	SetWriteZBuffer3D(TRUE);
-	SetFogEnable(FALSE);
+	SetUseZBuffer3D(true);
+	SetWriteZBuffer3D(true);
+	SetFogEnable(false);
 
 	//原点に立つモデルを正面から見る
 	SetupCamera_Perspective(kModelCameraFov);
@@ -542,7 +542,7 @@ void Result::DrawPlayerModel() const
 	//開いた直後はふわっと出す
 	const float fade = std::clamp(elapsedTime_ / kModelFadeTime, 0.0f, 1.0f);
 	SetDrawBlendMode(DX_BLENDMODE_ALPHA, static_cast<int>(255 * fade));
-	DrawGraph(kModelScreenX - kModelScreenWidth / 2, 0, modelScreen_, TRUE);
+	DrawGraph(kModelScreenX - kModelScreenWidth / 2, 0, modelScreen_, true);
 	SetDrawBlendMode(DX_BLENDMODE_NOBLEND, 0);
 }
 

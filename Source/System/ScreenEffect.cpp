@@ -35,8 +35,8 @@ void ScreenEffect::Draw()
 	const float rate = std::clamp(timer_ / duration_, 0.0f, 1.0f);
 
 	//ƒV[ƒ“‚ÌØ‚è‘Ö‚¦‚È‚Ç‚ÅÁ‚¦‚Ä‚¢‚½‚çì‚è’¼‚·
-	int w = 0, h = 0;
-	if (captureH_ == -1 || GetGraphSize(captureH_, &w, &h) == -1)
+	int width = 0, height = 0;
+	if (captureH_ == -1 || GetGraphSize(captureH_, &width, &height) == -1)
 	{
 		captureH_ = MakeGraph(Game::kScreenWidth, Game::kScreenHeight);
 	}

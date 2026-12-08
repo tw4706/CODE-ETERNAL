@@ -68,6 +68,9 @@ public:
 		FinishStrike,		//フィニッシュの連続斬り
 		FinishAttack,		//フィニッシュの最後の一撃
 		TimeAlert,			//残り時間の警告
+		StageStart,			//作戦開始
+		ZombieWalk,			//変装中の足音
+		PlayerRunStep,		//走りの1歩
 	};
 
 	/// <summary>

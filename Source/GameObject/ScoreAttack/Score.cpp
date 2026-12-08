@@ -96,7 +96,7 @@ void Score::Draw()const
 		const int numberWidth = GetDrawFormatStringWidthToHandle(infoFontHandle_.Get(), L"%d", killCount_);
 		const int numberX = Game::kScreenWidth - kMargin - numberWidth;
 		DrawFormatStringToHandle(numberX, kKillY, Game::WhiteColor(), infoFontHandle_.Get(), L"%d", killCount_);
-		DrawGraph(numberX - kInfoImageGap - imageW, kKillY + infoMiddle - imageH / 2, killHandle_, TRUE);
+		DrawGraph(numberX - kInfoImageGap - imageW, kKillY + infoMiddle - imageH / 2, killHandle_, true);
 	}
 	else
 	{
@@ -120,7 +120,7 @@ void Score::Draw()const
 		int r = 0, g = 0, b = 0;
 		GetColor2(Game::YellowColor(), &r, &g, &b);
 		SetDrawBright(r, g, b);
-		DrawGraph(left + numberWidth + kInfoImageGap, kComboY + infoMiddle - imageH / 2, comboHandle_, TRUE);
+		DrawGraph(left + numberWidth + kInfoImageGap, kComboY + infoMiddle - imageH / 2, comboHandle_, true);
 		SetDrawBright(255, 255, 255);
 	}
 	else
@@ -136,7 +136,7 @@ void Score::Draw()const
 	const float rate = std::clamp(comboTimer_ / kComboTime, 0.0f, 1.0f);
 
 	//òg
-	DrawExtendGraph(gaugeLeft, gaugeTop, gaugeLeft + kComboGaugeWidth, gaugeBottom, comboFrameHandle_, TRUE);
+	DrawExtendGraph(gaugeLeft, gaugeTop, gaugeLeft + kComboGaugeWidth, gaugeBottom, comboFrameHandle_, true);
 
 	//íÜêgÇÕécÇËÇÃäÑçáÇæÇØç∂Ç©ÇÁêÿÇËèoÇ∑
 	int fillGraphWidth = 0;
@@ -146,7 +146,7 @@ void Score::Draw()const
 	const int drawWidth = static_cast<int>(kComboGaugeWidth * rate);
 	if (srcWidth <= 0 || drawWidth <= 0) return;
 	DrawRectExtendGraph(gaugeLeft, gaugeTop, gaugeLeft + drawWidth, gaugeBottom,
-		0, 0, srcWidth, fillGraphHeight, comboFillHandle_, TRUE);
+		0, 0, srcWidth, fillGraphHeight, comboFillHandle_, true);
 }
 
 bool Score::AddKill(int killPoint)

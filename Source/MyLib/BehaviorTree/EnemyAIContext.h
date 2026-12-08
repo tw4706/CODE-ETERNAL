@@ -9,7 +9,7 @@ struct EnemyAIContext
 {
     //参照
     //selfはこの敵AIの情報を持っている敵自身
-    EnemyBase* self = nullptr;
+    EnemyBase* pSelf = nullptr;
 
     //プレイヤーは敵とは別に破棄されることがあるので、消えたことに気づけるようweak_ptrで持つ
     std::weak_ptr<Player> targetPlayer;

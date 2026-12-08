@@ -27,8 +27,8 @@ namespace
 		//ImGuiが使ったメッセージはDxLibに渡さない
 		if (ImGui_ImplWin32_WndProcHandler(hWnd, msg, wParam, lParam))
 		{
-			SetUseHookWinProcReturnValue(TRUE);
-			return TRUE;
+			SetUseHookWinProcReturnValue(true);
+			return true;
 		}
 		return 0;
 	}
@@ -68,7 +68,7 @@ void DebugGui::Init()
 	SetHookWinProc(HookWinProc);
 
 	//別ウィンドウを触っている間もゲームを止めない
-	SetAlwaysRunFlag(TRUE);
+	SetAlwaysRunFlag(true);
 }
 
 void DebugGui::BeginFrame()

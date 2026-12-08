@@ -371,6 +371,11 @@ public:
 	bool IsStaggered()const { return blackboard_.isStaggered; }
 
 	/// <summary>
+	/// 追跡中か
+	/// </summary>
+	bool IsAlert()const { return blackboard_.isAlert; }
+
+	/// <summary>
 	/// 倒されてまだ数えていないかどうか
 	/// </summary>
 	/// <returns></returns>
@@ -479,8 +484,8 @@ protected:
 		//すでにその状態に入っていたら何もしない
 		if (std::dynamic_pointer_cast<T>(pCurrentState_) != nullptr)return;
 
-		auto self = std::static_pointer_cast<EnemyBase>(shared_from_this());
-		ChangeState(std::make_shared<T>(self));
+		auto pSelf = std::static_pointer_cast<EnemyBase>(shared_from_this());
+		ChangeState(std::make_shared<T>(pSelf));
 	}
 
 	/// <summary>
@@ -563,7 +568,7 @@ protected:
 	//見つけた瞬間の「！」を出している残りの時間
 	float alertMarkerTimer_ = 0.0f;
 
-	//前のフレームで発見済みだったか(見つけた瞬間を知るのに使う)
+	//前のフレームで発見済みだったか
 	bool wasAlertForMarker_ = false;
 
 	//デバッグ用：プレイヤーに気づかず待機するかどうか
@@ -583,6 +588,12 @@ protected:
 
 	//溶けて床に沈んだ深さ
 	float meltSink_ = 0.0f;
+
+	//噛みつきの割合
+	float biteRate_ = 0.0f;
+
+	//噛みつき中のオフセット
+	Vector3 biteOffset_ = { 0.0f,0.0f,0.0f };
 
 	//次に受けるダメージの種類
 	HitType nextHitType_ = HitType::Other;

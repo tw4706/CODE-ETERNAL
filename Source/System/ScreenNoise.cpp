@@ -50,48 +50,48 @@ void ScreenNoise::Update()
 
 void ScreenNoise::Draw() const
 {
-	const int w = Game::kScreenWidth;
-	const int h = Game::kScreenHeight;
+	const int screenWidth = Game::kScreenWidth;
+	const int screenHeight = Game::kScreenHeight;
 
 	//‚´‚ç‚Â‚«
 	SetDrawBlendMode(DX_BLENDMODE_ALPHA, kGrainAlpha);
 	for (int i = 0; i < kGrainNum; ++i)
 	{
-		const int x = GetRand(w);
-		const int y = GetRand(h);
+		const int x = GetRand(screenWidth);
+		const int y = GetRand(screenHeight);
 		const int gray = GetRand(255);
 		DrawBox(x, y, x + kGrainSize, y + kGrainSize, GetColor(gray, gray, gray), true);
 	}
 
 	//‘–¸ü
 	SetDrawBlendMode(DX_BLENDMODE_ALPHA, kScanLineAlpha);
-	for (int y = 0; y < h; y += kScanLineInterval)
+	for (int y = 0; y < screenHeight; y += kScanLineInterval)
 	{
-		DrawLine(0, y, w, y, Game::BlackColor());
+		DrawLine(0, y, screenWidth, y, Game::BlackColor());
 	}
 
 	//—¬‚ê‚é‘Ñ
 	SetDrawBlendMode(DX_BLENDMODE_ADD, kBandAlpha);
-	DrawBox(0, bandY_ - kBandHeight, w, bandY_, Game::WhiteColor(), true);
+	DrawBox(0, bandY_ - kBandHeight, screenWidth, bandY_, Game::WhiteColor(), true);
 
 	//Žl‹÷‚ÌˆÃ‚³
 	for (int i = 0; i < kVignetteSteps; ++i)
 	{
 		const int alpha = kVignetteMaxAlpha * (kVignetteSteps - i) / kVignetteSteps;
-		const int in = i * kVignetteStepWidth;
-		const int out = in + kVignetteStepWidth;
+		const int inner = i * kVignetteStepWidth;
+		const int outer = inner + kVignetteStepWidth;
 		SetDrawBlendMode(DX_BLENDMODE_ALPHA, alpha / 2);
-		DrawBox(in, in, w - in, out, Game::BlackColor(), true);
-		DrawBox(in, h - out, w - in, h - in, Game::BlackColor(), true);
-		DrawBox(in, out, out, h - out, Game::BlackColor(), true);
-		DrawBox(w - out, out, w - in, h - out, Game::BlackColor(), true);
+		DrawBox(inner, inner, screenWidth - inner, outer, Game::BlackColor(), true);
+		DrawBox(inner, screenHeight - outer, screenWidth - inner, screenHeight - inner, Game::BlackColor(), true);
+		DrawBox(inner, outer, outer, screenHeight - outer, Game::BlackColor(), true);
+		DrawBox(screenWidth - outer, outer, screenWidth - inner, screenHeight - outer, Game::BlackColor(), true);
 	}
 
 	//‚¿‚ç‚Â‚«
 	if (flickerFrame_ > 0)
 	{
 		SetDrawBlendMode(DX_BLENDMODE_ALPHA, kFlickerAlpha);
-		DrawBox(0, 0, w, h, Game::BlackColor(), true);
+		DrawBox(0, 0, screenWidth, screenHeight, Game::BlackColor(), true);
 	}
 
 	SetDrawBlendMode(DX_BLENDMODE_NOBLEND, 0);

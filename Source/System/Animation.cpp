@@ -313,7 +313,8 @@ void Animation::DecidePlaySettings(AnimationState state, float& speed, bool& isL
 		state == AnimationState::Scream || state == AnimationState::Parried ||
 		state == AnimationState::BossGrabLift ||
 		state == AnimationState::BossGrabThrow || state == AnimationState::ThrownGetUp ||
-		state == AnimationState::BossLand || state == AnimationState::Knockback ||
+		state == AnimationState::BossLand || state == AnimationState::BossJumpLand ||
+		state == AnimationState::Knockback ||
 		state == AnimationState::KnockbackGetUp)
 	{
 		isLoop = false;

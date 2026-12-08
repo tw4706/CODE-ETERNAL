@@ -71,19 +71,19 @@ void BossIntroEvent::Update()
 	case Phase::Fall:
 	{
 		//跳んでからの経過時間
-		const float t = phaseTime_;
+		const float elapsedTime = phaseTime_;
 
 		//対空時間
-		const float T = data_.jumpTime;
+		const float jumpTime = data_.jumpTime;
 
 		//始点から着地点へ、時間の割合だけ進める
-		Vector3 bossPos = Vector3::Lerp(startPos_, landPos_, t / T);
+		Vector3 bossPos = Vector3::Lerp(startPos_, landPos_, elapsedTime / jumpTime);
 
 		//上に投げ上げた物の高さの式で上書き
-		bossPos.y = startPos_.y + jumpSpeedY_ * t - 0.5f * kFallGravity * t * t;
+		bossPos.y = startPos_.y + jumpSpeedY_ * elapsedTime - 0.5f * kFallGravity * elapsedTime * elapsedTime;
 
 		//直地したらカメラを揺らす
-		if (t >= T)
+		if (elapsedTime >= jumpTime)
 		{
 			bossPos = landPos_;
 
@@ -137,15 +137,15 @@ void BossIntroEvent::Update()
 
 	case Phase::Leave:
 	{
-		const float t = phaseTime_;
-		const float T = data_.leaveJumpTime;
+		const float elapsedTime = phaseTime_;
+		const float leaveJumpTime = data_.leaveJumpTime;
 
 		//着地点から元の場所へ跳んで戻る
-		Vector3 bossPos = Vector3::Lerp(landPos_, startPos_, t / T);
-		bossPos.y = landPos_.y + leaveJumpSpeedY_ * t - 0.5f * kFallGravity * t * t;
+		Vector3 bossPos = Vector3::Lerp(landPos_, startPos_, elapsedTime / leaveJumpTime);
+		bossPos.y = landPos_.y + leaveJumpSpeedY_ * elapsedTime - 0.5f * kFallGravity * elapsedTime * elapsedTime;
 
 		//戻ったら隠してカメラを引き始め
-		if (t >= T)
+		if (elapsedTime >= leaveJumpTime)
 		{
 			bossPos = startPos_;
 			pBoss_->SetHidden(true);
@@ -180,8 +180,8 @@ void BossIntroEvent::ChangePhase(Phase next)
 	//戻るときは元の場所を向いて跳ぶ
 	if (next == Phase::Leave)
 	{
-		const float T = data_.leaveJumpTime;
-		leaveJumpSpeedY_ = (startPos_.y - landPos_.y + 0.5f * kFallGravity * T * T) / T;
+		const float leaveJumpTime = data_.leaveJumpTime;
+		leaveJumpSpeedY_ = (startPos_.y - landPos_.y + 0.5f * kFallGravity * leaveJumpTime * leaveJumpTime) / leaveJumpTime;
 		FaceTo(startPos_ - landPos_);
 		pBoss_->ChangeAnimation(Animation::AnimationState::BossFall);
 	}

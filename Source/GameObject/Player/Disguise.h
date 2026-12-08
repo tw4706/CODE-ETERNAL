@@ -101,6 +101,11 @@ public:
 	Animation& GetAnimation() { return disguiseAnimation_; }
 	const Animation& GetAnimation()const { return disguiseAnimation_; }
 
+	/// <summary>
+	/// 変装用モデルのハンドル
+	/// </summary>
+	int GetModelHandle()const { return disguiseModel_.GetHandle(); }
+
 private:
 
 	//現在のエフェクトハンドル

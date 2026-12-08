@@ -58,6 +58,9 @@ public:
 	/// </summary>
 	SaveData& GetSaveData() { return saveData_; }
 
+	//TEMP playtest: top scene
+	std::shared_ptr<Scene> GetTopScene() const { return scenes_.empty() ? nullptr : scenes_.back(); }
+
 private:
 	/// <summary>
 	/// —­‚Ü‚Á‚Ä‚¢‚éƒV[ƒ“‚ÌØ‚è‘Ö‚¦—v‹‚ğ”½‰f‚·‚é

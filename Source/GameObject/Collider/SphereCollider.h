@@ -8,9 +8,9 @@ public:
 	/// <summary>
 	/// コンストラクタ
 	/// </summary>
-	/// <param name="r">半径</param>
+	/// <param name="radius">半径</param>
 	/// <param name="centerOffset">持ち主の座標からのオフセット</param>
-	SphereCollider(float r, const Vector3& centerOffset = { 0.0f,0.0f,0.0f });
+	SphereCollider(float radius, const Vector3& centerOffset = { 0.0f,0.0f,0.0f });
 	virtual~SphereCollider()override;
 
 	void Update()override;
